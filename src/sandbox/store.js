@@ -4,8 +4,15 @@ import { CHALLENGES } from './challenges'
 // O singură sesiune pentru tot sandbox-ul, împărțită de secțiunea de dinainte și de cea de după demo-uri.
 // Se păstrează în browser, ca participantul să poată reîncărca pagina fără să piardă ce a făcut.
 
-const STORE = 'atelier-sandbox-v2'
+const STORE = 'atelier-sandbox-v3'
 const listeners = new Set()
+
+// Resetare: progresul și răspunsurile netrimise din versiunile de test se șterg din browser.
+try {
+  ;['atelier-sandbox-v1', 'atelier-sandbox-v2', 'atelier-sandbox-queue-v1'].forEach((k) => localStorage.removeItem(k))
+} catch {
+  /* stocare indisponibilă */
+}
 
 function load() {
   try {
