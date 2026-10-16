@@ -6,6 +6,7 @@ import Demo3Audit from './demos/Demo3Audit'
 import Demo4Proposal from './demos/Demo4Proposal'
 import Demo5Infographic from './demos/Demo5Infographic'
 import Demo6Email from './demos/Demo6Email'
+import { SandboxPage, SandboxSection } from './sandbox/SandboxSection'
 
 const COMPONENTS = {
   filtrare: Demo1Monitoring,
@@ -17,6 +18,8 @@ const COMPONENTS = {
 }
 
 export default function App() {
+  if (window.location.pathname.replace(/\/+$/, '') === '/sandbox') return <SandboxPage />
+
   return (
     <>
       <Nav />
@@ -31,6 +34,7 @@ export default function App() {
             </DemoSection>
           )
         })}
+        <SandboxSection />
       </main>
       <Footer />
     </>

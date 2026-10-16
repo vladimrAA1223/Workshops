@@ -4,7 +4,11 @@ import { DEMOS } from '../data'
 import { OrbMark } from './ClaudeOrb'
 import { EASE } from '../lib'
 
-const LINKS = [{ id: 'fde', label: 'Rolul FDE' }, ...DEMOS.map((d) => ({ id: d.id, label: d.nav }))]
+const LINKS = [
+  { id: 'fde', label: 'Rolul FDE' },
+  ...DEMOS.map((d) => ({ id: d.id, label: d.nav })),
+  { id: 'sandbox', label: 'Sandbox' },
+]
 
 export function Nav() {
   const [active, setActive] = useState('top')
@@ -302,7 +306,7 @@ export function Footer() {
           <span className="font-medium text-ink-2">Atelier</span>
           <span>Mediu de lucru pentru workshopul de AI</span>
         </div>
-        <p>Toate datele rulează local, în browser. Nimic nu pleacă din această pagină.</p>
+        <p>Demo-urile rulează local, în browser. Doar răspunsurile din sandbox se salvează în baza de date.</p>
       </div>
     </footer>
   )
