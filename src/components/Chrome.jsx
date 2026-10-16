@@ -185,15 +185,51 @@ export function Intro() {
           </dl>
         </div>
       </div>
+
+      <div className="mx-auto max-w-[1240px] px-4 pb-20 md:px-8 md:pb-28">
+        <div className="grid gap-10 rounded-[26px] border border-line bg-surface p-6 shadow-panel md:p-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+          <div>
+            <OrbMark size={28} />
+            <h3 className="mt-5 max-w-[14ch] font-display text-[clamp(1.6rem,2.6vw,2.15rem)] font-semibold leading-[1.05] tracking-[-0.03em]">
+              Claude, ca FDE al echipei voastre
+            </h3>
+          </div>
+          <div>
+            <p className="max-w-[62ch] text-[16.5px] leading-[1.7] text-ink-2">
+              În sesiunea de azi, Claude joacă acest rol. Nu e o unealtă nouă de învățat: lucrează pe materialul pe care îl aveți deja, în pașii pe care îi faceți deja, și arată de fiecare dată cum a ajuns la rezultat.
+            </p>
+            <ol className="mt-8 grid gap-6 sm:grid-cols-3">
+              {CLAUDE_STEPS.map((s, i) => (
+                <li key={s.term}>
+                  <span className="grid size-7 place-items-center rounded-full bg-accent-soft text-[12.5px] font-semibold text-accent tabular-nums">
+                    {i + 1}
+                  </span>
+                  <div className="mt-3 text-[15px] font-semibold text-ink">{s.term}</div>
+                  <p className="mt-1 text-[14px] leading-relaxed text-ink-2">{s.text}</p>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-8 border-t border-line pt-5 text-[14.5px] leading-relaxed text-ink-2">
+              Mai jos, șase sarcini din săptămâna voastră. La fiecare: cum se întâmplă, de ce merită încercat, apoi demo-ul live.
+            </p>
+          </div>
+        </div>
+      </div>
     </section>
   )
 }
+
+const CLAUDE_STEPS = [
+  { term: 'Primește materialul real', text: 'Exportul, raportul, brief-ul sau propunerea, așa cum sunt.' },
+  { term: 'Face munca grea', text: 'Citește, numără, recalculează și verifică, cu motivul scris pentru fiecare decizie.' },
+  { term: 'Echipa decide', text: 'Rezultatul e o propunere: voi îl verificați, îl ajustați și îl trimiteți.' },
+]
 
 export function DemoSection({ demo, children }) {
   return (
     <section id={demo.id} className="scroll-mt-24 border-t border-line lg:scroll-mt-20">
       <div className="mx-auto max-w-[1240px] px-4 py-20 md:px-8 md:py-24">
-        <header className="mb-10 grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-16">
+        <header className="mb-12 grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-16">
           <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 md:gap-x-7">
             <span className="font-display text-[clamp(2rem,3.6vw,3rem)] font-medium leading-[1.02] tracking-[-0.035em] text-line-strong tabular-nums">
               {demo.n}
@@ -218,6 +254,39 @@ export function DemoSection({ demo, children }) {
             ))}
           </dl>
         </header>
+
+        <div className="mb-10 grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-10">
+          <div>
+            <h3 className="text-[14px] font-semibold text-ink">Cum se întâmplă</h3>
+            <ol className="mt-4 space-y-4">
+              {demo.how.map((step, i) => (
+                <li key={i} className="grid grid-cols-[28px_minmax(0,1fr)] gap-3">
+                  <span className="grid size-7 place-items-center rounded-full border border-line-strong bg-surface text-[12.5px] font-semibold tabular-nums text-ink-2">
+                    {i + 1}
+                  </span>
+                  <p className="pt-[3px] text-[15px] leading-[1.6] text-ink-2">{step}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <aside className="flex flex-col justify-between gap-6 rounded-[22px] border border-accent/15 bg-accent-soft/70 p-6 md:p-7">
+            <div>
+              <p className="font-display text-[clamp(1.35rem,2.1vw,1.7rem)] font-semibold leading-[1.18] tracking-[-0.025em] text-ink text-balance">
+                {demo.hook.line}
+              </p>
+              <p className="mt-3 text-[14.5px] leading-relaxed text-ink-2">{demo.hook.sub}</p>
+            </div>
+            <p className="flex items-center gap-2.5 text-[13.5px] font-medium text-ink">
+              <span className="grid size-6 place-items-center rounded-full bg-ink text-white">
+                <svg viewBox="0 0 16 16" className="size-3" fill="currentColor" aria-hidden="true">
+                  <path d="M4.5 2.9v10.2c0 .6.66.97 1.17.65l8.1-5.1a.77.77 0 0 0 0-1.3l-8.1-5.1A.77.77 0 0 0 4.5 2.9Z" />
+                </svg>
+              </span>
+              Încercați: apăsați Rulează mai jos.
+            </p>
+          </aside>
+        </div>
+
         {children}
       </div>
     </section>
