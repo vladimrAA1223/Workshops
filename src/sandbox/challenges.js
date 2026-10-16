@@ -16,6 +16,7 @@ import { MENTIONS, RAW_NUMBERS } from '../data'
 export const CHALLENGES = [
   {
     id: 'c1-monitorizare',
+    part: 'inainte',
     short: 'Monitorizare',
     title: 'Câte vizualizări reale a avut ADAMA?',
     brief:
@@ -70,6 +71,7 @@ export const CHALLENGES = [
 
   {
     id: 'c2-raport',
+    part: 'dupa',
     short: 'Raport',
     title: 'Raportul spune că engagementul a crescut',
     brief:
@@ -123,6 +125,7 @@ export const CHALLENGES = [
   },
   {
     id: 'n1-client-nou',
+    part: 'dupa',
     short: 'Client nou',
     isNew: true,
     title: 'Primul plan pentru un client nou',
@@ -193,6 +196,13 @@ export const NEW_CLIENT = {
     ['Direct', 12],
   ],
 }
+
+// Primul exercițiu se face înainte de demo-uri, ultimele două după.
+export const PARTS = {
+  inainte: { label: 'Înainte de demo-uri' },
+  dupa: { label: 'După demo-uri' },
+}
+export const partOf = (part) => CHALLENGES.filter((c) => c.part === part)
 
 // Datele afișate pentru fiecare exercițiu
 export const CHALLENGE_DATA = { MENTIONS, RAW_NUMBERS, NEW_CLIENT }

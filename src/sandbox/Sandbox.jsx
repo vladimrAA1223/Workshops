@@ -1,13 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, Reorder, motion, useReducedMotion } from 'framer-motion'
-import { CHALLENGES, CHALLENGE_DATA, paletteOrder } from './challenges'
+import { CHALLENGES, CHALLENGE_DATA, PARTS, paletteOrder, partOf } from './challenges'
 import { evaluate, solution } from './engine'
 import { flushQueue, pendingCount, saveAnswer } from './db'
+import { setSession, useSession, uuid } from './store'
 import ClaudeOrb from '../components/ClaudeOrb'
 import { EASE } from '../lib'
-
-const STORE = 'atelier-sandbox-v1'
-const PHASES = { inainte: 'Înainte de workshop', dupa: 'După workshop' }
 
 export const CATS = {
   date: { label: 'Date', bg: '#3E63B8' },
@@ -25,77 +23,54 @@ const STATUS = {
   missing: { label: 'Lipsește', cls: 'text-drop' },
 }
 
-function load() {
-  try {
-    const s = JSON.parse(localStorage.getItem(STORE))
-    // O sesiune salvată cu alt număr de exerciții începe de la zero.
-    if (s && (s.index > CHALLENGES.length || Object.keys(s.answers || {}).some((id) => !CHALLENGES.some((c) => c.id === id)))) return null
-    return s || null
-  } catch {
-    return null
-  }
-}
-function persist(s) {
-  try {
-    if (s) localStorage.setItem(STORE, JSON.stringify(s))
-    else localStorage.removeItem(STORE)
-  } catch {
-    /* stocare indisponibilă: sesiunea ține doar cât e pagina deschisă */
-  }
-}
-function uuid() {
-  if (crypto?.randomUUID) return crypto.randomUUID()
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0
-    return (c === 'x' ? r : (r & 3) | 8).toString(16)
-  })
-}
+/**
+ * O parte a sandbox-ului: `inainte` (primul exercițiu, înainte de demo-uri) sau `dupa` (ultimele două).
+ * Ambele părți folosesc aceeași sesiune, deci numele se scrie o singură dată.
+ * `afterHref` = unde trimite rezumatul primei părți (de obicei primul demo).
+ */
+export default function Sandbox({ part, afterHref }) {
+  const session = useSession()
+  const list = partOf(part)
+  const pos = Math.min(session?.pos?.[part] ?? 0, list.length)
 
-export default function Sandbox() {
-  const [session, setSession] = useState(load)
-  useEffect(() => persist(session), [session])
   useEffect(() => {
     flushQueue()
   }, [])
 
-  const start = (name, phase) =>
-    setSession({ name, phase, id: uuid(), index: 0, answers: {}, started: { [CHALLENGES[0].id]: Date.now() } })
+  const start = (name) => setSession({ name, id: uuid(), pos: { inainte: 0, dupa: 0 }, answers: {}, ran: {}, started: {} })
 
   const restart = () => {
-    if (window.confirm('Începi un test nou? Răspunsurile deja trimise rămân înregistrate.')) setSession(null)
+    if (window.confirm('Începi de la capăt, cu alt nume? Răspunsurile deja trimise rămân înregistrate.')) setSession(null)
   }
 
-  const goTo = (i) =>
-    setSession((s) => {
-      const c = CHALLENGES[i]
-      return { ...s, index: i, started: c ? { ...s.started, [c.id]: s.started[c.id] ?? Date.now() } : s.started }
-    })
-
-  const record = (cid, entry) => setSession((s) => ({ ...s, answers: { ...s.answers, [cid]: entry } }))
+  const goTo = (i) => setSession((s) => ({ ...s, pos: { ...s.pos, [part]: i } }))
+  const patch = (key, cid, value) => setSession((s) => ({ ...s, [key]: { ...s[key], [cid]: value } }))
+  const current = list[pos]
 
   return (
     <div className="overflow-clip rounded-[26px] border border-line bg-surface shadow-panel">
       {session ? (
         <>
-          <SessionBar session={session} onGo={goTo} onRestart={restart} />
-          {session.index < CHALLENGES.length ? (
+          <SessionBar session={session} list={list} pos={pos} onGo={goTo} onRestart={restart} />
+          {current ? (
             <ChallengeView
-              key={CHALLENGES[session.index].id}
-              challenge={CHALLENGES[session.index]}
-              index={session.index}
+              key={current.id}
+              challenge={current}
               session={session}
-              saved={session.answers[CHALLENGES[session.index].id]}
-              ranChain={session.ran?.[CHALLENGES[session.index].id]}
-              onRan={(chain) => setSession((s) => ({ ...s, ran: { ...s.ran, [CHALLENGES[s.index].id]: chain } }))}
-              onSaved={(entry) => record(CHALLENGES[session.index].id, entry)}
-              onNext={() => goTo(session.index + 1)}
+              saved={session.answers[current.id]}
+              ranChain={session.ran?.[current.id]}
+              onStartTiming={() => !session.started?.[current.id] && patch('started', current.id, Date.now())}
+              onRan={(chain) => patch('ran', current.id, chain)}
+              onSaved={(entry) => patch('answers', current.id, entry)}
+              onNext={() => goTo(pos + 1)}
+              last={pos === list.length - 1}
             />
           ) : (
-            <Summary session={session} onRestart={restart} onGo={goTo} />
+            <Summary part={part} session={session} onRestart={restart} onGo={goTo} afterHref={afterHref} />
           )}
         </>
       ) : (
-        <StartCard onStart={start} />
+        <StartCard part={part} onStart={start} />
       )}
     </div>
   )
@@ -103,25 +78,27 @@ export default function Sandbox() {
 
 /* ───────────── Start ───────────── */
 
-function StartCard({ onStart }) {
+function StartCard({ part, onStart }) {
   const [name, setName] = useState('')
-  const [phase, setPhase] = useState('inainte')
   const ok = name.trim().length >= 2
+  const first = part === 'inainte'
 
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault()
-        if (ok) onStart(name.trim(), phase)
+        if (ok) onStart(name.trim())
       }}
       className="grid gap-10 p-6 md:p-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14"
     >
       <div>
         <h3 className="font-display text-[clamp(1.6rem,2.6vw,2.2rem)] font-semibold leading-[1.05] tracking-[-0.03em]">
-          Construiește procesul. Vezi ce iese.
+          {first ? 'Construiește procesul. Vezi ce iese.' : 'Ultimele două exerciții'}
         </h3>
         <p className="mt-4 max-w-[56ch] text-[15.5px] leading-[1.7] text-ink-2">
-          Trei exerciții: două pe datele reale ale agenției, unul pentru un client nou. La fiecare ai 15 pași posibili: alegi 5 și îi lipești în ordinea în care i-ai face. Apoi rulezi procesul și vezi exact ce produce, inclusiv unde greșește sau pierde timp.
+          {first
+            ? 'Primul din trei exerciții, înainte de demo-uri. Ai 15 pași posibili: alegi 5 și îi lipești în ordinea în care i-ai face. Apoi rulezi procesul și vezi exact ce produce, inclusiv unde greșește sau pierde timp.'
+            : 'Unul pe datele agenției, unul pentru un client nou. Dacă ai făcut primul exercițiu pe alt dispozitiv, scrie același nume, ca rezultatele să poată fi comparate.'}
         </p>
         <ol className="mt-7 space-y-3 text-[14px] text-ink-2">
           {[
@@ -146,12 +123,12 @@ function StartCard({ onStart }) {
         </div>
       </div>
 
-      <div className="rounded-[20px] border border-line bg-raw p-6">
-        <label className="block text-[14px] font-semibold text-ink" htmlFor="sb-name">
+      <div className="self-start rounded-[20px] border border-line bg-raw p-6">
+        <label className="block text-[14px] font-semibold text-ink" htmlFor={`sb-name-${part}`}>
           Numele tău
         </label>
         <input
-          id="sb-name"
+          id={`sb-name-${part}`}
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={80}
@@ -159,36 +136,15 @@ function StartCard({ onStart }) {
           placeholder="Prenume și nume"
           className="mt-2 w-full rounded-xl border border-line-strong bg-surface px-4 py-3 text-[15px] text-ink outline-none transition-colors placeholder:text-muted focus:border-accent"
         />
-
-        <fieldset className="mt-6">
-          <legend className="text-[14px] font-semibold text-ink">Când completezi testul?</legend>
-          <div className="mt-2 grid grid-cols-2 gap-1 rounded-xl border border-line-strong bg-surface p-1">
-            {Object.entries(PHASES).map(([k, label]) => (
-              <button
-                key={k}
-                type="button"
-                aria-pressed={phase === k}
-                onClick={() => setPhase(k)}
-                className={`rounded-[9px] px-3 py-2.5 text-[14px] font-medium transition-colors ${
-                  phase === k ? 'bg-ink text-white' : 'text-ink-2 hover:bg-paper'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-
         <p className="mt-5 text-[12.5px] leading-relaxed text-muted">
-          Numele se folosește doar ca să comparăm rezultatele de dinainte și de după workshop. Răspunsurile se salvează în baza de date a organizatorului.
+          Numele se folosește doar ca să comparăm rezultatele de dinainte și de după demo-uri. Răspunsurile se salvează în baza de date a organizatorului.
         </p>
-
         <button
           type="submit"
           disabled={!ok}
           className="mt-6 w-full rounded-full bg-ink px-5 py-3 text-[14.5px] font-medium text-white shadow-lift transition-[background-color,opacity] hover:bg-[#262f45] disabled:opacity-40"
         >
-          Începe testul
+          {first ? 'Începe primul exercițiu' : 'Începe exercițiile'}
         </button>
       </div>
     </form>
@@ -197,14 +153,15 @@ function StartCard({ onStart }) {
 
 /* ───────────── Bara sesiunii ───────────── */
 
-function SessionBar({ session, onGo, onRestart }) {
+function SessionBar({ session, list, pos, onGo, onRestart }) {
+  const allDone = list.every((c) => session.answers[c.id])
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
       <nav aria-label="Exerciții" className="no-scrollbar -mx-1 flex min-w-0 gap-1 overflow-x-auto px-1">
-        {CHALLENGES.map((c, i) => {
+        {list.map((c, i) => {
           const done = session.answers[c.id]
-          const current = session.index === i
-          const reachable = done || i <= session.index
+          const current = pos === i
+          const reachable = done || i <= pos
           return (
             <button
               key={c.id}
@@ -221,7 +178,7 @@ function SessionBar({ session, onGo, onRestart }) {
                   done ? 'bg-keep text-white' : current ? 'bg-white/20' : 'border border-line-strong'
                 }`}
               >
-                {done ? '✓' : i + 1}
+                {done ? '✓' : CHALLENGES.indexOf(c) + 1}
               </span>
               {c.short}
             </button>
@@ -229,21 +186,19 @@ function SessionBar({ session, onGo, onRestart }) {
         })}
         <button
           type="button"
-          disabled={Object.keys(session.answers).length < CHALLENGES.length}
-          onClick={() => onGo(CHALLENGES.length)}
+          disabled={!allDone}
+          onClick={() => onGo(list.length)}
           className={`shrink-0 rounded-full px-3 py-1.5 text-[13px] transition-colors disabled:text-muted/60 ${
-            session.index === CHALLENGES.length ? 'bg-ink text-white' : 'text-ink-2 hover:bg-paper'
+            pos === list.length ? 'bg-ink text-white' : 'text-ink-2 hover:bg-paper'
           }`}
         >
           Rezultat
         </button>
       </nav>
       <div className="flex items-center gap-3 text-[13px]">
-        <span className="text-ink-2">
-          <span className="font-medium text-ink">{session.name}</span>, {PHASES[session.phase].toLowerCase()}
-        </span>
+        <span className="font-medium text-ink">{session.name}</span>
         <button type="button" onClick={onRestart} className="rounded-full px-2.5 py-1 text-muted underline-offset-4 hover:text-ink hover:underline">
-          Test nou
+          Alt nume
         </button>
       </div>
     </div>
@@ -284,7 +239,8 @@ function Hat({ children }) {
 
 /* ───────────── O provocare ───────────── */
 
-function ChallengeView({ challenge, index, session, saved, ranChain, onRan, onSaved, onNext }) {
+function ChallengeView({ challenge, session, saved, ranChain, onStartTiming, onRan, onSaved, onNext, last }) {
+  const number = CHALLENGES.indexOf(challenge) + 1
   const reduce = useReducedMotion()
   const [chain, setChain] = useState(saved?.chain ?? ranChain ?? [])
   // Un proces rulat rămâne rulat și după reîncărcarea paginii: primul rezultat e cel care contează.
@@ -304,6 +260,8 @@ function ChallengeView({ challenge, index, session, saved, ranChain, onRan, onSa
 
   const add = (id) => {
     if (locked || chain.length >= 5 || chain.includes(id)) return
+    // Timpul se măsoară de la primul bloc ales, nu de la încărcarea paginii.
+    onStartTiming()
     setChain((c) => [...c, id])
   }
   const remove = (id) => !locked && setChain((c) => c.filter((x) => x !== id))
@@ -329,7 +287,7 @@ function ChallengeView({ challenge, index, session, saved, ranChain, onRan, onSa
     const started = session.started?.[challenge.id] ?? Date.now()
     const status = await saveAnswer({
       participant_name: session.name,
-      phase: session.phase,
+      phase: challenge.part,
       session_id: session.id,
       challenge_id: challenge.id,
       chain,
@@ -355,7 +313,7 @@ function ChallengeView({ challenge, index, session, saved, ranChain, onRan, onSa
         {/* sarcina și datele */}
         <section className="min-w-0 bg-surface p-5 sm:p-6">
           <div className="text-[12.5px] text-muted">
-            Exercițiul {index + 1} din {CHALLENGES.length}
+            Exercițiul {number} din {CHALLENGES.length}
             {challenge.isNew && (
               <span className="ml-2 rounded-full bg-accent-soft px-2 py-0.5 text-[11.5px] font-medium text-accent">Client nou, fictiv</span>
             )}
@@ -505,7 +463,7 @@ function ChallengeView({ challenge, index, session, saved, ranChain, onRan, onSa
               saveStatus={saveStatus}
               onSubmit={submit}
               onNext={onNext}
-              last={index === CHALLENGES.length - 1}
+              last={last}
             />
           </motion.div>
         )}
@@ -747,12 +705,16 @@ function MiniStack({ title, items }) {
 
 /* ───────────── Rezumat ───────────── */
 
-function Summary({ session, onRestart, onGo }) {
+function Summary({ part, session, onRestart, onGo, afterHref }) {
   const [pending, setPending] = useState(pendingCount())
   const [retrying, setRetrying] = useState(false)
-  const rows = CHALLENGES.map((c) => ({ c, a: session.answers[c.id] }))
-  const total = rows.reduce((s, r) => s + (r.a?.score ?? 0), 0)
-  const rightAnswers = rows.filter((r) => r.a?.correct).length
+  const list = partOf(part)
+  const avg = (cs) => {
+    const done = cs.filter((c) => session.answers[c.id])
+    return done.length ? Math.round(done.reduce((sum, c) => sum + session.answers[c.id].score, 0) / done.length) : null
+  }
+  const before = avg(partOf('inainte'))
+  const after = avg(partOf('dupa'))
 
   const retry = async () => {
     setRetrying(true)
@@ -763,25 +725,45 @@ function Summary({ session, onRestart, onGo }) {
   return (
     <div className="grid gap-10 p-6 md:p-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
       <div>
-        <div className="text-[13px] text-muted">
-          {session.name}, {PHASES[session.phase].toLowerCase()}
-        </div>
-        <div className="mt-3 font-display text-[64px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-ink">
-          {Math.round(total / CHALLENGES.length)}
-          <span className="text-[24px] font-medium text-muted"> / 100</span>
-        </div>
-        <p className="mt-3 text-[15px] text-ink-2">
-          Scor mediu pe exerciții. Ai răspuns corect la {rightAnswers} din {CHALLENGES.length} întrebări.
-        </p>
-        <p className="mt-6 max-w-[48ch] text-[14px] leading-relaxed text-ink-2">
-          {session.phase === 'inainte'
-            ? 'Mulțumim. După workshop, deschide din nou linkul, apasă „Test nou” și alege „După workshop”, cu același nume.'
-            : 'Mulțumim. Rezultatele tale de dinainte și de după vor fi comparate în statistica grupului.'}
-        </p>
+        <div className="text-[13px] text-muted">{session.name}</div>
+        {part === 'inainte' ? (
+          <>
+            <h4 className="mt-2 font-display text-[clamp(1.6rem,2.6vw,2.2rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-ink">
+              Primul exercițiu e gata.
+            </h4>
+            <p className="mt-3 max-w-[48ch] text-[15px] leading-relaxed text-ink-2">
+              Scorul tău: <span className="font-semibold tabular-nums text-ink">{before ?? 0} / 100</span>. Urmează demo-urile. Ultimele două exerciții sunt la finalul paginii.
+            </p>
+            {afterHref && (
+              <a
+                href={afterHref}
+                className="mt-6 inline-flex rounded-full bg-ink px-5 py-3 text-[14px] font-medium text-white shadow-lift transition-colors hover:bg-[#262f45]"
+              >
+                Mergi la primul demo
+              </a>
+            )}
+          </>
+        ) : (
+          <>
+            <div className="mt-4 grid max-w-[360px] grid-cols-2 gap-6">
+              {[
+                ['Înainte de demo-uri', before],
+                ['După demo-uri', after],
+              ].map(([label, v]) => (
+                <div key={label}>
+                  <div className="font-display text-[52px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-ink">
+                    {v ?? '–'}
+                  </div>
+                  <div className="mt-2 text-[13px] text-muted">{label}, scor din 100</div>
+                </div>
+              ))}
+            </div>
+            <p className="mt-6 max-w-[48ch] text-[14px] leading-relaxed text-ink-2">
+              Mulțumim. Rezultatele tale intră în statistica grupului, fără nume.
+            </p>
+          </>
+        )}
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <button type="button" onClick={onRestart} className="rounded-full border border-line-strong px-4 py-2 text-[13.5px] font-medium text-ink hover:border-ink/40">
-            Test nou
-          </button>
           {pending > 0 ? (
             <button type="button" onClick={retry} disabled={retrying} className="text-[13px] text-check underline underline-offset-4">
               {retrying ? 'Se trimite…' : `${pending} răspunsuri așteaptă conexiunea. Trimite acum`}
@@ -789,32 +771,45 @@ function Summary({ session, onRestart, onGo }) {
           ) : (
             <span className="flex items-center gap-2 text-[13px] text-muted">
               <span className="size-2 rounded-full bg-keep" />
-              Toate răspunsurile sunt înregistrate.
+              Răspunsurile sunt înregistrate.
             </span>
           )}
+          <button type="button" onClick={onRestart} className="text-[13px] text-muted underline-offset-4 hover:text-ink hover:underline">
+            Alt nume
+          </button>
         </div>
       </div>
 
-      <ol className="divide-y divide-line rounded-[20px] border border-line">
-        {rows.map(({ c, a }, i) => (
-          <li key={c.id}>
-            <button type="button" onClick={() => onGo(i)} className="grid w-full grid-cols-[26px_minmax(0,1fr)_auto] items-center gap-4 px-5 py-4 text-left hover:bg-paper">
-              <span className="text-[13px] font-semibold tabular-nums text-muted">{i + 1}</span>
-              <span className="min-w-0">
-                <span className="block truncate text-[14.5px] font-medium text-ink">{c.title}</span>
-                <span className="text-[12.5px] text-muted">
-                  Întrebarea: {a?.correct ? 'corect' : 'greșit'}
+      <ol className="divide-y divide-line self-start rounded-[20px] border border-line">
+        {(part === 'inainte' ? list : CHALLENGES).map((c) => {
+          const a = session.answers[c.id]
+          const inPart = c.part === part
+          return (
+            <li key={c.id}>
+              <button
+                type="button"
+                disabled={!inPart}
+                onClick={() => onGo(list.indexOf(c))}
+                className="grid w-full grid-cols-[26px_minmax(0,1fr)_auto] items-center gap-4 px-5 py-4 text-left enabled:hover:bg-paper"
+              >
+                <span className="text-[13px] font-semibold tabular-nums text-muted">{CHALLENGES.indexOf(c) + 1}</span>
+                <span className="min-w-0">
+                  <span className="block truncate text-[14.5px] font-medium text-ink">{c.title}</span>
+                  <span className="text-[12.5px] text-muted">
+                    {PARTS[c.part].label}
+                    {a ? `, întrebarea: ${a.correct ? 'corect' : 'greșit'}` : ', nefăcut'}
+                  </span>
                 </span>
-              </span>
-              <span className="text-right">
-                <span className="font-display text-[22px] font-semibold tabular-nums text-ink">{a?.score ?? 0}</span>
-                <span className="mt-1.5 block h-1.5 w-20 overflow-hidden rounded-full bg-line">
-                  <span className="block h-full rounded-full bg-accent" style={{ width: `${a?.score ?? 0}%` }} />
+                <span className="text-right">
+                  <span className="font-display text-[22px] font-semibold tabular-nums text-ink">{a?.score ?? '–'}</span>
+                  <span className="mt-1.5 block h-1.5 w-20 overflow-hidden rounded-full bg-line">
+                    <span className="block h-full rounded-full bg-accent" style={{ width: `${a?.score ?? 0}%` }} />
+                  </span>
                 </span>
-              </span>
-            </button>
-          </li>
-        ))}
+              </button>
+            </li>
+          )
+        })}
       </ol>
     </div>
   )

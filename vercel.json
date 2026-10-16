@@ -8,6 +8,10 @@
     {
       "source": "/sandbox",
       "destination": "/index.html"
+    },
+    {
+      "source": "/sandbox/dupa",
+      "destination": "/index.html"
     }
   ]
 }

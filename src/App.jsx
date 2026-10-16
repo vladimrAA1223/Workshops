@@ -6,7 +6,7 @@ import Demo3Audit from './demos/Demo3Audit'
 import Demo4Proposal from './demos/Demo4Proposal'
 import Demo5Infographic from './demos/Demo5Infographic'
 import Demo6Email from './demos/Demo6Email'
-import { SandboxPage, SandboxSection } from './sandbox/SandboxSection'
+import { SandboxAfter, SandboxBefore, SandboxPage } from './sandbox/SandboxSection'
 
 const COMPONENTS = {
   filtrare: Demo1Monitoring,
@@ -18,7 +18,9 @@ const COMPONENTS = {
 }
 
 export default function App() {
-  if (window.location.pathname.replace(/\/+$/, '') === '/sandbox') return <SandboxPage />
+  const path = window.location.pathname.replace(/\/+$/, '')
+  if (path === '/sandbox') return <SandboxPage part="inainte" />
+  if (path === '/sandbox/dupa') return <SandboxPage part="dupa" />
 
   return (
     <>
@@ -26,6 +28,7 @@ export default function App() {
       <main>
         <Hero />
         <Intro />
+        <SandboxBefore />
         {DEMOS.map((d) => {
           const Demo = COMPONENTS[d.id]
           return (
@@ -34,7 +37,7 @@ export default function App() {
             </DemoSection>
           )
         })}
-        <SandboxSection />
+        <SandboxAfter />
       </main>
       <Footer />
     </>

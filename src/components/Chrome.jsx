@@ -6,8 +6,9 @@ import { EASE } from '../lib'
 
 const LINKS = [
   { id: 'fde', label: 'Rolul FDE' },
+  { id: 'incearca', label: 'Încearcă' },
   ...DEMOS.map((d) => ({ id: d.id, label: d.nav })),
-  { id: 'sandbox', label: 'Sandbox' },
+  { id: 'exercitii', label: 'Exerciții' },
 ]
 
 export function Nav() {
@@ -214,7 +215,7 @@ export function Intro() {
               ))}
             </ol>
             <p className="mt-8 border-t border-line pt-5 text-[14.5px] leading-relaxed text-ink-2">
-              Mai jos, șase sarcini din săptămâna voastră. La fiecare: cum se întâmplă, de ce merită încercat, apoi demo-ul live.
+              Mai întâi un exercițiu scurt: cum ați rezolva voi o sarcină. Apoi șase sarcini din săptămâna voastră, fiecare cu demo-ul live. La final, ultimele două exerciții, ca să vedem ce s-a schimbat.
             </p>
           </div>
         </div>
