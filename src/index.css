@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Geist Variable", ui-sans-serif, sans-serif;
+
+  --color-paper: #F1F2EE;
+  --color-raw: #F7F7F4;
+  --color-surface: #FFFFFF;
+  --color-ink: #1B2233;
+  --color-ink-2: #4B5368;
+  --color-muted: #7D8496;
+  --color-line: #E2E4DE;
+  --color-line-strong: #CACEC5;
+  --color-accent: #4F5BE8;
+  --color-accent-soft: #EEF0FE;
+  --color-keep: #22764E;
+  --color-keep-soft: #E4F2E9;
+  --color-check: #95600A;
+  --color-check-soft: #FBEED3;
+  --color-drop: #B3443A;
+  --color-drop-soft: #F9E6E3;
+  --color-field: #133A2C;
+  --color-field-2: #1D4A39;
+  --color-wheat: #E9D58A;
+
+  --shadow-panel: 0 1px 2px rgba(27, 34, 51, 0.04), 0 24px 56px -32px rgba(27, 34, 51, 0.28);
+  --shadow-lift: 0 1px 2px rgba(27, 34, 51, 0.06), 0 6px 18px -10px rgba(27, 34, 51, 0.28);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "kern", "liga";
+  }
+  ::selection {
+    background: #D9DCFD;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .orb-ring,
+  .skeleton {
+    animation: none !important;
+  }
+}
+
+@keyframes orb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.orb-ring {
+  animation: orb-spin 1.6s linear infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--color-line) 0%, #EDEFE9 45%, var(--color-line) 90%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Textură de imagine rasterizată pentru infograficul „generat” */
+.raster::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
