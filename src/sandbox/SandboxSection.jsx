@@ -27,7 +27,7 @@ export function SandboxSection() {
               Sandbox: construiește procesul
             </h2>
             <p className="mt-4 max-w-[62ch] text-[16px] leading-[1.65] text-ink-2">
-              Acum e rândul vostru. Cinci provocări, fiecare cu 15 pași posibili. Alegeți 5, lipiți-i în ordine și rulați: procesul produce un rezultat chiar dacă e greșit, și arată exact unde și de ce.
+              Acum e rândul vostru. Trei exerciții: două pe datele voastre, unul pentru un client nou. Fiecare are 15 pași posibili. Alegeți 5, lipiți-i în ordine și rulați: procesul produce un rezultat chiar dacă e greșit, și arată exact unde și de ce.
             </p>
           </div>
           <div className="rounded-[20px] border border-line bg-surface p-5">
@@ -71,7 +71,7 @@ export function SandboxPage() {
       </header>
       <main className="mx-auto max-w-[1240px] px-4 py-10 md:px-8 md:py-14">
         <h1 className="mb-8 max-w-[22ch] font-display text-[clamp(2rem,4vw,3.2rem)] font-semibold leading-[1.02] tracking-[-0.035em]">
-          Cum ai rezolva aceste cinci sarcini?
+          Cum ai rezolva aceste trei sarcini?
         </h1>
         <Sandbox />
       </main>

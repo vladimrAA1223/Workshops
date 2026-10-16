@@ -79,7 +79,7 @@ export default function Stats() {
             <table className="w-full min-w-[620px] border-collapse text-left text-[13px]">
               <thead>
                 <tr className="border-b border-line-strong/70 text-[12px] text-muted">
-                  <th className="py-2 pr-4 font-medium">Provocare</th>
+                  <th className="py-2 pr-4 font-medium">Exercițiu</th>
                   <th className="py-2 pr-4 font-medium">Scor mediu (0–100)</th>
                   <th className="py-2 pr-4 text-right font-medium">Diferență</th>
                   <th className="py-2 pr-4 text-right font-medium">Întrebare corectă</th>
@@ -87,7 +87,7 @@ export default function Stats() {
                 </tr>
               </thead>
               <tbody>
-                {[...CHALLENGES.map((c) => ({ key: c.id, label: c.title, b: get(c.id, 'inainte'), a: get(c.id, 'dupa') })), { key: 'total', label: 'Toate provocările', b: overall('inainte'), a: overall('dupa'), total: true }].map(
+                {[...CHALLENGES.map((c) => ({ key: c.id, label: c.title, b: get(c.id, 'inainte'), a: get(c.id, 'dupa') })), { key: 'total', label: 'Toate exercițiile', b: overall('inainte'), a: overall('dupa'), total: true }].map(
                   (r) => (
                     <tr key={r.key} className={`border-b border-line/80 align-middle ${r.total ? 'font-semibold' : ''}`}>
                       <td className="max-w-[240px] py-3 pr-4 text-ink">{r.label}</td>

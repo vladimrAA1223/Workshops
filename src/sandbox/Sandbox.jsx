@@ -27,7 +27,10 @@ const STATUS = {
 
 function load() {
   try {
-    return JSON.parse(localStorage.getItem(STORE)) || null
+    const s = JSON.parse(localStorage.getItem(STORE))
+    // O sesiune salvată cu alt număr de exerciții începe de la zero.
+    if (s && (s.index > CHALLENGES.length || Object.keys(s.answers || {}).some((id) => !CHALLENGES.some((c) => c.id === id)))) return null
+    return s || null
   } catch {
     return null
   }
@@ -118,7 +121,7 @@ function StartCard({ onStart }) {
           Construiește procesul. Vezi ce iese.
         </h3>
         <p className="mt-4 max-w-[56ch] text-[15.5px] leading-[1.7] text-ink-2">
-          Cinci provocări din munca de agenție, cu datele reale încărcate. La fiecare ai 15 pași posibili: alegi 5 și îi lipești în ordinea în care i-ai face. Apoi rulezi procesul și vezi exact ce produce, inclusiv unde greșește sau pierde timp.
+          Trei exerciții: două pe datele reale ale agenției, unul pentru un client nou. La fiecare ai 15 pași posibili: alegi 5 și îi lipești în ordinea în care i-ai face. Apoi rulezi procesul și vezi exact ce produce, inclusiv unde greșește sau pierde timp.
         </p>
         <ol className="mt-7 space-y-3 text-[14px] text-ink-2">
           {[
@@ -197,7 +200,7 @@ function StartCard({ onStart }) {
 function SessionBar({ session, onGo, onRestart }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
-      <nav aria-label="Provocări" className="no-scrollbar -mx-1 flex min-w-0 gap-1 overflow-x-auto px-1">
+      <nav aria-label="Exerciții" className="no-scrollbar -mx-1 flex min-w-0 gap-1 overflow-x-auto px-1">
         {CHALLENGES.map((c, i) => {
           const done = session.answers[c.id]
           const current = session.index === i
@@ -352,7 +355,10 @@ function ChallengeView({ challenge, index, session, saved, ranChain, onRan, onSa
         {/* sarcina și datele */}
         <section className="min-w-0 bg-surface p-5 sm:p-6">
           <div className="text-[12.5px] text-muted">
-            Provocarea {index + 1} din {CHALLENGES.length}
+            Exercițiul {index + 1} din {CHALLENGES.length}
+            {challenge.isNew && (
+              <span className="ml-2 rounded-full bg-accent-soft px-2 py-0.5 text-[11.5px] font-medium text-accent">Client nou, fictiv</span>
+            )}
           </div>
           <h3 className="mt-1 font-display text-[22px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">{challenge.title}</h3>
           <p className="mt-3 text-[14px] leading-[1.65] text-ink-2">{challenge.brief}</p>
@@ -451,7 +457,7 @@ function ChallengeView({ challenge, index, session, saved, ranChain, onRan, onSa
                 className="mt-[9px] flex h-[44px] items-center rounded-[9px] border border-dashed border-line-strong px-3.5 text-[12.5px] text-muted"
               >
                 Pasul {chain.length + k + 1}
-                {k === 0 && <span className="ml-1.5 hidden sm:inline">: alege un bloc din stânga</span>}
+                {k === 0 && <span className="hidden sm:inline">: alege un bloc din stânga</span>}
               </div>
             ))}
 
@@ -567,11 +573,11 @@ function Result({ challenge, result, choice, setChoice, submitted, saving, saveS
         </div>
 
         <div className="mt-4 flex flex-wrap gap-2 text-[12.5px]">
-          <Chip tone="keep">{result.coreOk} pași corecți</Chip>
+          <Chip tone="keep">{result.coreOk} {result.coreOk === 1 ? 'pas corect' : 'pași corecți'}</Chip>
           {result.coreOrder > 0 && <Chip tone="check">{result.coreOrder} în ordine greșită</Chip>}
-          {result.wasteful > 0 && <Chip tone="check">{result.wasteful} ineficienți</Chip>}
+          {result.wasteful > 0 && <Chip tone="check">{result.wasteful} {result.wasteful === 1 ? 'ineficient' : 'ineficienți'}</Chip>}
           {result.harmful > 0 && <Chip tone="drop">{result.harmful} care strică rezultatul</Chip>}
-          {result.manual > 0 && <Chip tone="neutral">{result.manual} manuali</Chip>}
+          {result.manual > 0 && <Chip tone="neutral">{result.manual} {result.manual === 1 ? 'manual' : 'manuali'}</Chip>}
         </div>
 
         <ul className="mt-6 space-y-2.5">
@@ -670,7 +676,7 @@ function Result({ challenge, result, choice, setChoice, submitted, saving, saveS
                 onClick={onNext}
                 className="w-full rounded-full bg-ink px-5 py-3 text-[14px] font-medium text-white shadow-lift transition-colors hover:bg-[#262f45]"
               >
-                {last ? 'Vezi rezultatul final' : 'Provocarea următoare'}
+                {last ? 'Vezi rezultatul final' : 'Exercițiul următor'}
               </button>
             </div>
           ) : (
@@ -765,7 +771,7 @@ function Summary({ session, onRestart, onGo }) {
           <span className="text-[24px] font-medium text-muted"> / 100</span>
         </div>
         <p className="mt-3 text-[15px] text-ink-2">
-          Scor mediu pe procese. Ai răspuns corect la {rightAnswers} din {CHALLENGES.length} întrebări.
+          Scor mediu pe exerciții. Ai răspuns corect la {rightAnswers} din {CHALLENGES.length} întrebări.
         </p>
         <p className="mt-6 max-w-[48ch] text-[14px] leading-relaxed text-ink-2">
           {session.phase === 'inainte'
@@ -817,7 +823,7 @@ function Summary({ session, onRestart, onGo }) {
 /* ───────────── Datele fiecărei provocări ───────────── */
 
 function DataPanel({ kind }) {
-  const { MENTIONS, COMPETITOR_POSTS, PROPOSAL, RAW_NUMBERS } = CHALLENGE_DATA
+  const { MENTIONS, RAW_NUMBERS } = CHALLENGE_DATA
   const row = 'border-b border-line/80 px-3.5 py-2 last:border-b-0'
 
   if (kind === 'mentions')
@@ -864,55 +870,43 @@ function DataPanel({ kind }) {
       </div>
     )
 
-  if (kind === 'posts')
+  const { NEW_CLIENT } = CHALLENGE_DATA
+  if (kind === 'newclient') {
+    const total = NEW_CLIENT.orders.reduce((sum, [, n]) => sum + n, 0)
     return (
-      <ul>
-        {COMPETITOR_POSTS.map((p, i) => (
-          <li key={i} className={`${row} text-[12.5px]`}>
-            <div className="flex justify-between gap-3 text-[11.5px] text-muted">
-              <span>
-                <span className="font-medium text-ink">{p.platform}</span>, {p.type}
-              </span>
-              <span className="tabular-nums">
-                {p.date}
-                {p.paid ? ', sponsorizat' : ''}
-              </span>
-            </div>
-            <div className="mt-0.5 text-ink-2">{p.caption}</div>
-          </li>
-        ))}
-      </ul>
-    )
-
-  if (kind === 'proposal')
-    return (
-      <ol className="py-1.5 text-[12.5px]">
-        {PROPOSAL.map((l) => (
-          <li key={l.n} className="grid grid-cols-[30px_minmax(0,1fr)] gap-1.5 px-2 py-[3px]">
-            <span className="text-right text-[11px] tabular-nums text-line-strong">{l.n}</span>
-            <span className={l.kind ? 'font-semibold text-ink' : 'text-ink-2'}>{l.text}</span>
-          </li>
-        ))}
-      </ol>
-    )
-
-  return (
-    <div className="text-[12.5px]">
-      {RAW_NUMBERS.map((g) => (
-        <div key={g.group}>
-          <div className={`${row} text-muted`}>{g.group}</div>
-          {g.items.map((x) => (
-            <div key={x.k} className={`${row} flex justify-between gap-3`}>
-              <span className="text-ink-2">{x.k}</span>
-              <span className="text-right font-semibold tabular-nums text-ink">{x.v}</span>
-            </div>
-          ))}
+      <div className="text-[12.5px]">
+        <div className={`${row}`}>
+          <div className="font-semibold text-ink">{NEW_CLIENT.name}</div>
+          <div className="text-ink-2">{NEW_CLIENT.about}</div>
+          <div className="mt-1 text-[11.5px] text-muted">Client fictiv, creat pentru exercițiu.</div>
         </div>
-      ))}
-      <div className={`${row} flex justify-between gap-3`}>
-        <span className="text-ink-2">Propunere echipă, 16–31 oct</span>
-        <span className="text-right font-semibold text-ink">5 postări și boost</span>
+        <div className={`${row} text-muted`}>Din brief</div>
+        {NEW_CLIENT.brief.map(([k, v]) => (
+          <div key={k} className={`${row} flex justify-between gap-3`}>
+            <span className="text-ink-2">{k}</span>
+            <span className="text-right font-semibold text-ink">{v}</span>
+          </div>
+        ))}
+        <div className={`${row} text-muted`}>Canalele de azi</div>
+        {NEW_CLIENT.channels.map(([k, v]) => (
+          <div key={k} className={`${row} flex justify-between gap-3`}>
+            <span className="text-ink-2">{k}</span>
+            <span className="text-right font-semibold text-ink">{v}</span>
+          </div>
+        ))}
+        <div className={`${row} text-muted`}>Comenzi pe lună, după sursă</div>
+        {NEW_CLIENT.orders.map(([k, n]) => (
+          <div key={k} className={`${row} flex justify-between gap-3`}>
+            <span className="text-ink-2">{k}</span>
+            <span className="text-right font-semibold tabular-nums text-ink">{n}</span>
+          </div>
+        ))}
+        <div className={`${row} flex justify-between gap-3`}>
+          <span className="text-ink-2">Total</span>
+          <span className="text-right font-semibold tabular-nums text-ink">{total}</span>
+        </div>
       </div>
-    </div>
-  )
+    )
+  }
+  return null
 }
