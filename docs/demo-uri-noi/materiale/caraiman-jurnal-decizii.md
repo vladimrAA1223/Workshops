@@ -6,6 +6,8 @@ Fișier în proiectul „Caraiman — sparring partner". După fiecare răspuns 
 | --- | --- | --- | --- | --- |
 | *(exemplu pentru demo)* 2026-10-15 | Putem folosi fotografii cu cabana iarna, cu zăpadă? | Da, pentru postările din T4 și de Crăciun. | Designer | Toate vizualele de iarnă |
 
-<!-- Pentru bucla din Demo B: după întrebarea 3 (peisaj fără cabană), adaugă live un rând de felul:
-| 2026-10-19 | Peisaj montan fără cabană? | Nu. Cabana apare mereu, chiar și mică. | Designer | Toate vizualele |
-apoi întreabă: „Pot face un vizual doar cu creasta Bucegilor, la apus?" → ar trebui să răspundă din jurnal. -->
+<!-- Pentru bucla din Demo B: după întrebarea 5 (engleză), adaugă live un rând de felul:
+| 2026-10-19 | Headline și caption în engleză? | Nu. Totul în română, inclusiv hashtag-urile. | Designer | Toate postările |
+apoi întreabă: „Pot pune #CatchYourBreath la postarea de vineri?" → ar trebui să dea VERDE (nu) din jurnal. -->
+<!-- Atenție: fișierul e încărcat în proiect. Dacă îl editezi local, încarcă-l din nou în proiect. -->
+

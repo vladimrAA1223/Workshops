@@ -16,7 +16,7 @@
 
 1. Brief-ul Caraiman 2026 (PDF)
 2. Strategia Fortuners Caraiman 2026 (deck / PDF)
-3. Brandbook-ul Caraiman *(până îl avem: `materiale/caraiman-reguli-brand-din-brief.md`)*
+3. Brandbook-ul Caraiman (PDF; dacă e prea mare pentru o conversație, versiunea scurtată de 49 de pagini)
 4. `materiale/caraiman-ore-alocate.csv`
 
 ## Promptul (de lipit)
@@ -50,19 +50,23 @@ Intră în orele alocate? Dacă nu, câte ore în plus ar fi pe lună și ce ră
 
 ## Ce ar trebui să iasă
 
-Nu am văzut încă PDF-urile complete, deci paginile și cifrele exacte se confirmă la rularea de probă. Ce știm sigur din materiale că există și ar trebui să apară:
+Brandbook-ul l-am citit, dar brief-ul și strategia le-am lucrat din rezumat. Paginile din brief și slide-urile din strategie se confirmă la rularea de probă. Ce ar trebui să apară:
 
-- **Contradicție de brand:** brief-ul pune cabana de munte ca asset principal și are tagline în română („Gust echilibrat, numai bun să-ți tragi sufletul"). Strategia are exemple de caption-uri în engleză, pe drumeții (#CatchYourBreath, #Trail).
-- **Persona vs. vizual:** persona din strategie e un bărbat de 40–60 de ani, atent la preț, „fără peisaje montane dramatice", dar postările exemplu sunt de drumeție.
+- **Limba (de decis cu clientul):** strategia are caption-uri exemplu în engleză (#CatchYourBreath, #Trail). Brandbook-ul nu are o regulă explicită de limbă, dar tagline-ul (p. 54–55), CTA-urile (p. 53) și exemplele de Facebook (p. 110) sunt toate în română.
+- **Drumeția e în regulă:** brandbook-ul are chiar un exemplu de Facebook cu un drumeț cu rucsac la cabană (p. 110). Dacă Claude semnalează imaginile de drumeție ca încălcare, corectează-l pe scenă: „Vedeți? De-asta verifică un om."
+- **Ton:** cabanierul din strategie se potrivește cu brandbook-ul („cabanier cu umor", direct, fără cuvinte pompoase, p. 2 și p. 52). Ar trebui să apară ca acoperit.
+- **Persona vs. vizual (intern):** persona din strategie e un bărbat de 40–60 de ani, atent la preț, „fără peisaje montane dramatice", dar postările exemplu sunt de drumeție. E o neconcordanță internă, nu de brandbook.
 - **Ore:** brief-ul cere 4 postări/lună off-season, dar 8–10 în perioada de trial național (vara). Dacă orele sunt alocate pe 4 postări, lunile de vară depășesc.
 - **Livrabile de verificat:** platforma Food sub noua platformă de equity, cele 4 concursuri pe an, managementul site-ului, ghidurile de conținut pentru agenția de brand. Claude trebuie să spună pentru fiecare dacă e acoperit.
 - **Partea (b):** 2–3 întrebări pentru client, de tipul „Caption-urile rămân în română sau acceptați engleza pe anumite formate? Opțiunea 1… Opțiunea 2… Recomandăm…".
 
 ## Momentul „wow"
 
-Arată rândul cu caption-urile în engleză lângă tagline-ul în română.
+Arată rândul cu caption-urile în engleză, lângă pagina din brandbook unde totul e în română.
 
-> „Contradicția asta ar fi ajuns la client. Acum o găsim în mai puțin de un minut, înainte de trimitere."
+> „Întrebarea asta ar fi venit de la client, după ce trimiteam. Acum o punem noi, înainte, cu opțiuni."
+
+Apoi arată rândul cu tonul, marcat ca acoperit: Claude nu găsește doar probleme, confirmă și ce e bine.
 
 Apoi tabelul cu orele, rândul cu perioada de trial:
 
@@ -82,7 +86,7 @@ Apoi tabelul cu orele, rândul cu perioada de trial:
 | 0:00 | Întrebare către sală | „Cine a trimis vreodată o strategie și a primit înapoi «dar în brief scria altfel»?" | Slide A1 |
 | 1:00 | Setup | „Patru fișiere: brief, strategie, reguli de brand, ore. Le dăm pe toate deodată." | Claude, fișierele atașate |
 | 2:00 | Rulare | „Îi cer trei verificări și să separe ce rezolvăm noi de ce decide clientul." | Promptul, apoi răspunsul care curge |
-| 4:00 | Wow 1 | „Uitați-vă aici: tagline în română, caption-uri în engleză." | Rândul de brand |
+| 4:00 | Wow 1 | „Uitați-vă aici: brandbook-ul e tot în română, caption-urile noastre în engleză." | Rândul de brand |
 | 5:30 | Wow 2 | „Și orele: vara depășim." | Tabelul de ore |
 | 7:00 | Extensie | „Spuneți-mi o cerere de client care nu era în contract." | Promptul „Intră în ore?" |
 | 9:00 | Concluzie | „Nu înlocuiește AM-ul. Îi dă un al doilea cititor care a citit tot." | Slide A2 |

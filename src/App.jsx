@@ -6,6 +6,11 @@ import Demo3Audit from './demos/Demo3Audit'
 import Demo4Proposal from './demos/Demo4Proposal'
 import Demo5Infographic from './demos/Demo5Infographic'
 import Demo6Email from './demos/Demo6Email'
+import DemoABrief from './demos/DemoABrief'
+import DemoBSparring from './demos/DemoBSparring'
+import DemoCQuestions from './demos/DemoCQuestions'
+import ExtraIntro from './components/ExtraIntro'
+import { EXTRA_DEMOS } from './data-noi'
 import { SandboxAfter, SandboxBefore, SandboxPage } from './sandbox/SandboxSection'
 
 const COMPONENTS = {
@@ -15,6 +20,9 @@ const COMPONENTS = {
   propunere: Demo4Proposal,
   infografic: Demo5Infographic,
   mail: Demo6Email,
+  'brief-ore': DemoABrief,
+  sparring: DemoBSparring,
+  intrebari: DemoCQuestions,
 }
 
 export default function App() {
@@ -38,6 +46,15 @@ export default function App() {
           )
         })}
         <SandboxAfter />
+        <ExtraIntro />
+        {EXTRA_DEMOS.map((d) => {
+          const Demo = COMPONENTS[d.id]
+          return (
+            <DemoSection key={d.id} demo={d}>
+              <Demo />
+            </DemoSection>
+          )
+        })}
       </main>
       <Footer />
     </>

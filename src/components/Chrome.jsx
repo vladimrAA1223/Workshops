@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { DEMOS } from '../data'
+import { EXTRA_DEMOS } from '../data-noi'
 import { OrbMark } from './ClaudeOrb'
 import { EASE } from '../lib'
 
@@ -9,6 +10,7 @@ const LINKS = [
   { id: 'incearca', label: 'Încearcă' },
   ...DEMOS.map((d) => ({ id: d.id, label: d.nav })),
   { id: 'exercitii', label: 'Exerciții' },
+  ...EXTRA_DEMOS.map((d) => ({ id: d.id, label: `${d.n} · ${d.nav}` })),
 ]
 
 export function Nav() {

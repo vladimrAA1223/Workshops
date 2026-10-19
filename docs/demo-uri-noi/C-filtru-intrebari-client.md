@@ -37,17 +37,17 @@ Pentru grupa (c), scrie UN singur mesaj către client, scurt, în care fiecare �
 
 | # | Întrebare | Grupa | De ce |
 | --- | --- | --- | --- |
-| 1 | Tagline | (a) | Brief: „Gust echilibrat, numai bun să-ți tragi sufletul" |
-| 2 | Imagini cu drumeții | (a)/(c) | Asset-ul principal e cabana. Drumeția fără cabană e decizie de client. |
-| 3 | Concursuri vara | (a) parțial | Brief: 4 concursuri Facebook pe an, perioada nu e precizată. Calendarul îl propunem noi. |
+| 1 | Tagline | (a) | Brandbook p. 54–55: două variante, „Stai să-ți tragi sufletul" (scurtă, lângă logo) și „Gust echilibrat, numai bun să-ți tragi sufletul" (lungă) |
+| 2 | Imagini cu drumeții | (a) | Brandbook p. 110: pe Facebook se folosesc fotografii originale cu personajele campaniei. Exemplul din manual e chiar un drumeț cu rucsac la cabană. |
+| 3 | Concursuri vara | (b) | Brief: 4 concursuri Facebook pe an, fără perioadă. Le punem noi în calendar. Pentru vizualul de trial, KV-ul NTP lasă jumătate din suprafață pentru mecanică și premii (p. 109). |
 | 4 | Persona | (b) | Segmentarea și personas sunt livrabile cerute agenției în brief |
-| 5 | Engleză | (c) | Tagline în română, strategia are exemple în engleză, deci decizia e a clientului |
+| 5 | Engleză | (c) | Brandbook-ul nu are o regulă explicită, dar totul e în română. Strategia propune engleză, deci decide clientul. |
 | 6 | Evenimente | (a) | Brief: National Meatrolls Championship, AlbaFest & ImagineFest, North Days, Sinaia Forever |
-| 7 | Buget promovare trial | (c) | Nu apare în brief |
+| 7 | Buget promovare trial | (c) | Nu apare nici în brief, nici în brandbook |
 
-Din 7 întrebări, 2–3 ajung la client, într-un singur mesaj.
+Din 7 întrebări, 2 ajung la client, într-un singur mesaj.
 
-*Răspunsul lui Claude poate fi ușor diferit la întrebările 2 și 3. Asta e bine: arată unde e zona gri și de ce o decide un om.*
+*Răspunsul lui Claude poate fi ușor diferit la întrebarea 3. Asta e bine: arată unde e zona gri și de ce o decide un om.*
 
 ## Momentul „wow"
 
@@ -73,7 +73,7 @@ Captura de ecran de la rularea de probă, cu tabelul și mesajul final.
 | --- | --- | --- | --- |
 | 0:00 | Ghicitoare | „Șapte întrebări pentru client. Câte au răspuns în brief?" | Slide C1, lista de 7 |
 | 1:30 | Rulare | „Le dăm aceluiași proiect de la demo-ul anterior." | Promptul în proiect |
-| 3:00 | Rezultat | „Trei-patru au răspuns în brief, una e treaba noastră, doar două-trei merg la client." | Tabelul din răspuns |
+| 3:00 | Rezultat | „Trei au deja răspuns, două sunt treaba noastră, doar două merg la client." | Tabelul din răspuns |
 | 5:00 | Wow | „Și pleacă un singur mesaj, cu opțiuni." | Mesajul final |
 | 6:30 | Concluzie | „Mai puține întrebări înseamnă răspunsuri mai rapide." | Slide C2 |
 

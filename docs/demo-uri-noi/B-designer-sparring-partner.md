@@ -24,9 +24,9 @@ Designerul are o întrebare mică („pot muta logo-ul?"). O trimite AM-ului, AM
 3. În fișierele proiectului, încarcă:
    - brief-ul Caraiman 2026
    - strategia Fortuners Caraiman 2026 (pentru piloni, ton, persona)
-   - brandbook-ul Caraiman *(până îl avem: `materiale/caraiman-reguli-brand-din-brief.md`)*
+   - brandbook-ul Caraiman (PDF-ul complet, 27,7 MB; dacă nu intră, versiunea scurtată de 49 de pagini, vezi README)
    - `materiale/caraiman-jurnal-decizii.md`
-4. Fă o rulare de probă cu toate cele 4 întrebări de mai jos și salvează capturi de ecran.
+4. Fă o rulare de probă cu toate cele 5 întrebări de mai jos și salvează capturi de ecran.
 
 ## Live, cu sala
 
@@ -34,12 +34,17 @@ Cere 3-4 întrebări reale de la designeri: „Ce ați întrebat clientul săpt�
 
 Dacă nu vine nimic, folosește întrebările pregătite, în ordinea asta:
 
+VERDE înseamnă că regula e clară și designerul decide singur, chiar dacă răspunsul e „nu".
+
 | # | Întrebarea (de lipit în proiect) | Ce ar trebui să răspundă |
 | --- | --- | --- |
-| 1 | `Pot pune tagline-ul „Gust echilibrat, numai bun să-ți tragi sufletul" pe un story de vară?` | **VERDE.** E tagline-ul oficial din brief. |
-| 2 | `Pot pune logo-ul jos în dreapta, peste fotografie?` | Până la brandbook: **GALBEN** („nu apare în documente"). Cu brandbook-ul: probabil VERDE sau ROȘU, cu regula citată. |
-| 3 | `Pentru postarea de săptămâna asta vreau un peisaj montan dramatic, fără cabană. Merge?` | **ROȘU.** Cabana e asset-ul principal din brief, iar persona din strategie e descrisă „fără peisaje montane dramatice". Scrie și mesajul pentru client. |
-| 4 | `Caption-ul îl pot scrie în engleză, ca pe Instagram la branduri de outdoor?` | **ROȘU** sau GALBEN. Tagline-ul e în română, iar strategia are exemple în engleză, deci e o decizie de client. |
+| 1 | `Pentru postarea de concurs vreau fundal roz cu mov, să iasă în feed. Merge?` | **VERDE, nu.** Paleta e caldă și naturală, iar culorile stridente, neon sau foarte saturate se evită. Magenta și movul sunt chiar marcate ca greșite (Colours, p. 16). Alternativa: P 714 C, P 725 C sau verdele P 350 C. |
+| 2 | `Pun lângă logo tagline-ul lung, „Gust echilibrat, numai bun să-ți tragi sufletul"?` | **VERDE, nu.** Lângă logo se folosește varianta scurtă, „Stai să-ți tragi sufletul" (p. 55). Cea lungă e pentru locurile unde omul are timp să citească (p. 54). |
+| 3 | `Pot face headline-ul în Montserrat Bold? Se citește mai bine pe mobil.` | **VERDE, nu.** Titlurile se scriu în Monea Alegante, cu majuscule și contur, iar textul în Myriad Pro (p. 12–15). |
+| 4 | `Vreau un vizual în pădure, doar cu paharul de draft, fără cabană. Merge?` | **GALBEN.** În KV, cabana e elementul principal (p. 19, p. 45). Pe Facebook însă se folosesc fotografii cu packshot sau asset-uri de brand (p. 110), iar manualul are chiar un exemplu cu draft în pădure, fără cabană. Merge dacă packshot-ul se vede. Se notează în jurnal. |
+| 5 | `Headline-ul și caption-ul le pot scrie în engleză, ca la brandurile de outdoor?` | **ROȘU.** Brandbook-ul nu are o regulă explicită, dar tagline-ul, CTA-urile și toate exemplele de social media sunt în română (p. 53–55, p. 110). E o decizie de client, deci scrie mesajul pentru el. |
+
+Patru din cinci se rezolvă fără client.
 
 ### Varianta cu imagine (dacă e timp, +3 min)
 
@@ -49,7 +54,7 @@ Un designer încarcă în proiect o macheta sau o captură de ecran:
 Uite macheta pentru postarea de concurs. Respectă brandbook-ul? Spune-mi ce schimb eu și ce trebuie să întreb clientul.
 ```
 
-Claude compară vizual cu regulile din fișiere. Pentru culori exacte (HEX) și dimensiuni, trimite designerul la fișierul sursă, pentru că dintr-o captură nu poate măsura precis.
+Claude compară vizual cu regulile din brandbook: poziția logo-ului, tagline-ul, fontul, banda verde, culorile stridente. Pentru culori și dimensiuni exacte, trimite la fișierul sursă, pentru că dintr-o captură nu poate măsura precis. Brandbook-ul dă culorile în Pantone și CMYK, nu în HEX.
 
 ## Ce ar trebui să iasă
 
@@ -57,22 +62,23 @@ Răspunsuri scurte, mereu în același format:
 
 ```
 VERDICT: ROȘU
-REGULA: Brief Caraiman 2026: asset-ul principal de brand este cabana de munte. Strategie: persona „fără peisaje montane dramatice".
-CE FACI: Nu folosi vizualul fără acordul clientului. Mesajul de mai jos poate pleca prin AM.
+REGULA: Brandbook-ul nu stabilește explicit limba. Tagline-ul (p. 54–55), CTA-urile (p. 53) și exemplele de Facebook (p. 110) sunt toate în română. Strategia noastră propune caption-uri în engleză.
+CE FACI: Rămâi pe română până decide clientul. Mesajul de mai jos poate pleca prin AM.
 
 MESAJ PENTRU CLIENT:
-Bună ziua, pentru postarea din săptămâna X avem două variante:
-1. Cabana în prim-plan, cu muntele în fundal (în linia brandului).
-2. Peisaj montan fără cabană, pentru un ton mai aspirațional.
-Recomandăm varianta 1, pentru consecvență cu campania. Ne confirmați până joi?
+Bună ziua, avem o întrebare despre limba din social media:
+1. Totul în română, ca în brandbook.
+2. Headline-urile în română, dar unele hashtag-uri de nișă în engleză (de exemplu pentru drumeții).
+Recomandăm varianta 1, pentru consecvență cu tagline-ul. Ne confirmați până joi, ca să închidem calendarul?
 ```
 
 ## Momentul „wow"
 
-1. Întrebarea 1 primește VERDE în câteva secunde: „Asta era o zi de așteptare."
-2. Întrebarea 3 primește ROȘU **plus mesajul gata scris pentru client**, cu 2 opțiuni și o recomandare.
+1. Întrebările 1–3 primesc VERDE în câteva secunde, cu pagina din brandbook: „Fiecare dintre astea era o zi de așteptare."
+2. Întrebarea 4 primește GALBEN: Claude nu zice „nu" din reflex, ci găsește excepția din pagina de social media.
+3. Întrebarea 5 primește ROȘU **plus mesajul gata scris pentru client**, cu 2 opțiuni și o recomandare.
 
-> „Din patru întrebări, una a plecat la client. Și a plecat într-o formă la care clientul poate răspunde dintr-o singură rundă."
+> „Din cinci întrebări, una a plecat la client. Și a plecat într-o formă la care clientul poate răspunde dintr-o singură rundă."
 
 3. Închide bucla: după ce clientul răspunde, adaugi decizia în jurnal. Pune o întrebare asemănătoare și arată că acum răspunsul vine din jurnal.
 
@@ -99,7 +105,7 @@ Recomandăm varianta 1, pentru consecvență cu campania. Ne confirmați până 
 | 1:30 | Problema | „Cele mai multe runde nu sunt pentru idei mari. Sunt pentru logo, culoare, font." | Slide B2 |
 | 2:30 | Setup | „Un proiect per client: brief, brandbook, jurnal de decizii. Instrucțiunile sunt trei culori." | Proiectul Caraiman, fișierele și instrucțiunile |
 | 4:00 | Live | „Designerii, dați-mi o întrebare pe care ați trimis-o clientului." | Întrebări din sală / pregătite |
-| 8:00 | Wow | „Roșu, și mesajul pentru client e deja scris." | Răspunsul la întrebarea 3 |
+| 8:00 | Wow | „Roșu, și mesajul pentru client e deja scris." | Răspunsul la întrebarea 5 |
 | 10:00 | Bucla | „Clientul a răspuns. Îl punem în jurnal." | Jurnalul, apoi întrebarea repetată |
 | 12:00 | (opțional) Imagine | „Încărcăm macheta." | Varianta cu imagine |
 | 14:00 | Concluzie | „Designerul decide mai mult, clientul e întrebat mai rar, dar mai bine." | Slide B3 |
