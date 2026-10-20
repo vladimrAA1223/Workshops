@@ -1,11 +1,13 @@
 // Toate datele demo-urilor, local. Nimic nu se încarcă din rețea.
 
-export const DEMOS = [
+import { EXTRA_DEMOS } from './data-noi'
+
+// Definițiile demo-urilor. Ordinea și numărul vin din PACKS, mai jos.
+const DEMO_DEFS = [
   {
     id: 'filtrare',
     manual: 60, // minute, estimare pentru varianta de mână
     nav: 'Filtrare',
-    n: '01',
     title: 'Filtrarea monitorizării',
     lede: 'Exportul de monitorizare prinde tot ce conține „Adama”: fotbaliști, nume de persoane, chiar Adam și Eva în sârbă.',
     how: [
@@ -26,7 +28,6 @@ export const DEMOS = [
     id: 'raport',
     manual: 90,
     nav: 'Raport',
-    n: '02',
     title: 'Raportul care se contrazice',
     lede: 'Raportul automat spune că engagementul a crescut. Cifrele din spatele lui spun altceva.',
     how: [
@@ -47,7 +48,6 @@ export const DEMOS = [
     id: 'audit',
     manual: 180,
     nav: 'Audit',
-    n: '03',
     title: 'Auditul competitorului',
     lede: 'Un audit de competitor înseamnă de obicei ore de numărat postări de mână.',
     how: [
@@ -68,7 +68,6 @@ export const DEMOS = [
     id: 'propunere',
     manual: 120,
     nav: 'Propunere',
-    n: '04',
     title: 'Propunerea vs brief-ul',
     lede: 'O propunere lungă, scrisă de mai mulți oameni, adună mici neconcordanțe.',
     how: [
@@ -89,7 +88,6 @@ export const DEMOS = [
     id: 'infografic',
     manual: 45,
     nav: 'Infografic',
-    n: '05',
     title: 'Infografic editabil',
     lede: 'O imagine generată cu AI e plată: o greșeală de tipar înseamnă să o regenerezi pe toată.',
     how: [
@@ -110,7 +108,6 @@ export const DEMOS = [
     id: 'mail',
     manual: 40,
     nav: 'Mail',
-    n: '06',
     title: 'Mailul către client',
     lede: 'După analiză vine partea delicată: să-i explici clientului cifrele, inclusiv pe cele care au scăzut.',
     how: [
@@ -128,13 +125,10 @@ export const DEMOS = [
     source: 'Cifrele din demo 1 și 2',
   },
 
-  // Demo-urile A, B, C: materialul nu mai intră ca fișier, Claude îl ia singur din aplicații.
   {
     id: 'calendar',
-    group: 'conectori',
     manual: 120,
     nav: 'Calendar',
-    n: 'A',
     title: 'Brief-ul devine calendar',
     lede: 'Brief-ul de digital e în Drive, concursurile se țin într-un tabel, sărbătorile sunt în calendar. Planul pe decembrie are nevoie de toate trei.',
     how: [
@@ -153,10 +147,8 @@ export const DEMOS = [
   },
   {
     id: 'sedinta',
-    group: 'conectori',
     manual: 60,
     nav: 'Ședință',
-    n: 'B',
     title: 'Pregătirea ședinței',
     lede: 'Înainte de ședința lunară, informația e împrăștiată: întrebări în mail, cifre în Drive, promisiuni în minuta trecută.',
     how: [
@@ -175,10 +167,8 @@ export const DEMOS = [
   },
   {
     id: 'comentarii',
-    group: 'conectori',
     manual: 90,
     nav: 'Comentarii',
-    n: 'C',
     title: 'Comentariile din weekend',
     lede: 'Luni dimineață, pagina are zece comentarii noi. Unele sunt întrebări simple, unul e o reclamație, unul nu poate aștepta.',
     how: [
@@ -197,8 +187,87 @@ export const DEMOS = [
   },
 ]
 
-export const CORE_DEMOS = DEMOS.filter((d) => !d.group)
-export const CONNECTOR_DEMOS = DEMOS.filter((d) => d.group === 'conectori')
+// Ce câștigă echipa din fiecare demo, într-o propoziție.
+const GAINS = {
+  filtrare: 'Clientul primește cifra reală, nu una umflată de fotbaliști cu același nume.',
+  raport: 'Nicio cifră greșită nu mai pleacă cu numele agenției pe ea.',
+  audit: 'O după-amiază de numărat postări devine un tabel în câteva secunde.',
+  calendar: 'Calendarul lunii respectă brief-ul din prima, cu sursa fiecărei postări.',
+  comentarii: 'Ce e urgent ajunge primul la echipă, iar restul are răspunsul gata de aprobat.',
+  propunere: 'Greșelile mici din propunere se prind înainte să coste puncte.',
+  'brief-ore': 'Strategia pleacă la client verificată față de brief, brandbook și ore.',
+  intrebari: 'Clientul primește un mesaj cu două decizii, nu șapte întrebări.',
+  mail: 'Mailul greu, cel cu scăderea, are o ciornă calmă în câteva secunde.',
+  sedinta: 'Intrați în ședință știind ce întreabă clientul și ce i-ați promis.',
+  infografic: 'O literă greșită se corectează direct, fără să refaceți imaginea.',
+  sparring: 'Designerul are răspunsul pe loc, iar clientul primește doar întrebările mari.',
+}
+
+// Minute, estimare pentru varianta de mână, la demo-urile din data-noi.js
+const EXTRA_MANUAL = { 'brief-ore': 120, sparring: 60, intrebari: 45 }
+
+// Pachetele, pe roluri. Ordinea de aici e ordinea din site.
+const PACK_DEFS = [
+  {
+    id: 'social',
+    role: 'Social media',
+    who: 'Pentru echipa de social media',
+    title: 'Mai puțin numărat, mai mult gândit',
+    problem:
+      'Social media înseamnă multe cifre și multe postări: monitorizări de curățat, rapoarte de verificat, competitori de numărat, calendare și comentarii. Partea mecanică mănâncă ziua.',
+    gains: [
+      ['Cifre corecte', 'Claude recalculează din datele brute, nu copiază din rezumat.'],
+      ['Ore înapoi', 'Numărătoarea și sortarea durează secunde, nu o după-amiază.'],
+      ['Voi decideți', 'Ce e neclar sau sensibil ajunge la voi, cu motivul scris.'],
+    ],
+    demos: ['filtrare', 'raport', 'audit', 'calendar', 'comentarii'],
+  },
+  {
+    id: 'client',
+    role: 'Account management',
+    who: 'Pentru account manageri și client service',
+    title: 'Mai puține runde cu clientul',
+    problem:
+      'Account managerul ține legătura: verifică ce pleacă la client, adună întrebările, scrie mailurile grele și pregătește ședințele. Informația e împrăștiată în documente, mailuri și minute.',
+    gains: [
+      ['Verificat înainte să plece', 'Propunerea, strategia și orele, comparate cu brief-ul și brandbook-ul.'],
+      ['Un singur mesaj', 'Clientul primește doar deciziile care sunt ale lui, cu opțiuni.'],
+      ['Pregătit de ședință', 'Ce întreabă clientul și ce i-ați promis, pe o pagină.'],
+    ],
+    demos: ['propunere', 'brief-ore', 'intrebari', 'mail', 'sedinta'],
+  },
+  {
+    id: 'design',
+    role: 'Design',
+    who: 'Pentru designeri',
+    title: 'Răspunsul vine pe loc, nu peste două zile',
+    problem:
+      'Designerul pierde timp pe două lucruri: întrebări mici care așteaptă zile după client și imagini generate care nu se pot corecta fără să le refaci.',
+    gains: [
+      ['Brandbook-ul răspunde', 'Culoare, font, tagline, cu pagina exactă din manual.'],
+      ['Doar ce contează la client', 'Întrebările mari pleacă cu mesajul deja scris.'],
+      ['Editabil', 'Corectezi un cuvânt, nu refaci tot vizualul.'],
+    ],
+    demos: ['infografic', 'sparring'],
+  },
+]
+
+const BY_ID = Object.fromEntries(
+  [...DEMO_DEFS, ...EXTRA_DEMOS.map((d) => ({ ...d, manual: EXTRA_MANUAL[d.id] }))].map((d) => [d.id, d]),
+)
+
+// Toate demo-urile, în ordinea pachetelor, numerotate continuu: 01, 02, …
+export const DEMOS = PACK_DEFS.flatMap((p) => p.demos.map((id) => ({ ...BY_ID[id], pack: p.id, gain: GAINS[id] }))).map(
+  (d, i) => ({ ...d, n: String(i + 1).padStart(2, '0') }),
+)
+
+export const PACKS = PACK_DEFS.map((p, i) => ({
+  ...p,
+  n: i + 1,
+  items: DEMOS.filter((d) => d.pack === p.id),
+}))
+
+export const packOf = (id) => PACKS.find((p) => p.id === id || p.demos.includes(id))
 
 /* ───────────── Demo 1: Filtrarea monitorizării ───────────── */
 

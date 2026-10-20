@@ -1,5 +1,5 @@
-import { CONNECTOR_DEMOS, CORE_DEMOS } from './data'
-import { ConnectorsInterlude, DemoSection, Footer, Hero, Intro, Nav } from './components/Chrome'
+import { PACKS } from './data'
+import { DemoSection, Footer, Hero, Intro, Nav, PackIntro } from './components/Chrome'
 import { ProgressDock } from './components/Progress'
 import Demo1Monitoring from './demos/Demo1Monitoring'
 import Demo2Report from './demos/Demo2Report'
@@ -10,6 +10,9 @@ import Demo6Email from './demos/Demo6Email'
 import DemoACalendar from './demos/DemoACalendar'
 import DemoBMeeting from './demos/DemoBMeeting'
 import DemoCComments from './demos/DemoCComments'
+import DemoABrief from './demos/DemoABrief'
+import DemoBSparring from './demos/DemoBSparring'
+import DemoCQuestions from './demos/DemoCQuestions'
 import { SandboxAfter, SandboxBefore, SandboxPage } from './sandbox/SandboxSection'
 
 const COMPONENTS = {
@@ -22,15 +25,9 @@ const COMPONENTS = {
   calendar: DemoACalendar,
   sedinta: DemoBMeeting,
   comentarii: DemoCComments,
-}
-
-const section = (d) => {
-  const Demo = COMPONENTS[d.id]
-  return (
-    <DemoSection key={d.id} demo={d}>
-      <Demo />
-    </DemoSection>
-  )
+  'brief-ore': DemoABrief,
+  sparring: DemoBSparring,
+  intrebari: DemoCQuestions,
 }
 
 export default function App() {
@@ -45,9 +42,19 @@ export default function App() {
         <Hero />
         <Intro />
         <SandboxBefore />
-        {CORE_DEMOS.map(section)}
-        <ConnectorsInterlude />
-        {CONNECTOR_DEMOS.map(section)}
+        {PACKS.map((p) => (
+          <div key={p.id}>
+            <PackIntro pack={p} />
+            {p.items.map((d) => {
+              const Demo = COMPONENTS[d.id]
+              return (
+                <DemoSection key={d.id} demo={d} pack={p}>
+                  <Demo />
+                </DemoSection>
+              )
+            })}
+          </div>
+        ))}
         <SandboxAfter />
       </main>
       <Footer />

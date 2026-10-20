@@ -1,18 +1,36 @@
 import { useEffect, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
-import { CONNECTOR_DEMOS, CORE_DEMOS, DEMOS } from '../data'
+import { DEMOS, PACKS, packOf } from '../data'
 import { OrbMark } from './ClaudeOrb'
 import { DemoContext } from './Transformation'
 import { Check, Ring, useSessionStats } from './Progress'
 import { EASE, fmt } from '../lib'
 import { fmtMinutes } from '../progress'
 
+export const packAnchor = (p) => `pachet-${p.id}`
+
 const LINKS = [
   { id: 'fde', label: 'Rolul FDE' },
   { id: 'incearca', label: 'Încearcă' },
-  ...DEMOS.map((d) => ({ id: d.id, label: d.nav, demo: true })),
+  ...PACKS.map((p) => ({ id: packAnchor(p), label: p.role, pack: p })),
   { id: 'exercitii', label: 'Exerciții' },
 ]
+
+// Secțiunea vizibilă → linkul din meniu: un demo aprinde pachetul lui.
+const linkFor = (id) => {
+  const p = packOf(id.replace(/^pachet-/, ''))
+  return p ? packAnchor(p) : id
+}
+
+function PackCount({ pack, progress }) {
+  const done = pack.items.filter((d) => progress[d.id]).length
+  if (done === pack.items.length) return <Check className="size-3.5" />
+  return (
+    <span className="text-[11.5px] tabular-nums text-muted">
+      {done}/{pack.items.length}
+    </span>
+  )
+}
 
 export function Nav() {
   const { progress, count, total, next } = useSessionStats()
@@ -28,10 +46,10 @@ export function Nav() {
 
   useEffect(() => {
     const obs = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(linkFor(e.target.id))),
       { rootMargin: '-35% 0px -60% 0px' },
     )
-    ;['top', 'conectori', ...LINKS.map((l) => l.id)].forEach((id) => {
+    ;['top', ...LINKS.map((l) => l.id), ...DEMOS.map((d) => d.id)].forEach((id) => {
       const el = document.getElementById(id)
       if (el) obs.observe(el)
     })
@@ -55,8 +73,8 @@ export function Nav() {
           />
         )}
         <span className="relative flex items-center gap-1.5">
-          {l.demo && progress[l.id] && <Check className="size-3.5" />}
           {l.label}
+          {l.pack && <PackCount pack={l.pack} progress={progress} />}
         </span>
       </a>
     </li>
@@ -73,13 +91,13 @@ export function Nav() {
           <OrbMark size={22} />
           <span className="font-display text-[19px] font-semibold tracking-[-0.02em]">Atelier</span>
         </a>
-        <nav className="hidden flex-1 justify-center xl:flex" aria-label="Demo-uri">
+        <nav className="hidden flex-1 justify-center lg:flex" aria-label="Demo-uri">
           <ul className="flex items-center">{LINKS.map((l) => link(l, false))}</ul>
         </nav>
         <a
           href={next ? `#${next.id}` : '#exercitii'}
           title={next ? `Următorul demo: ${next.title}` : 'Toate demo-urile au rulat'}
-          className="ml-auto flex shrink-0 items-center gap-2 rounded-full border border-line bg-surface py-1.5 pl-2 pr-3 text-[12.5px] text-ink-2 transition-colors hover:border-line-strong hover:text-ink xl:ml-0"
+          className="ml-auto flex shrink-0 items-center gap-2 rounded-full border border-line bg-surface py-1.5 pl-2 pr-3 text-[12.5px] text-ink-2 transition-colors hover:border-line-strong hover:text-ink lg:ml-0"
         >
           <Ring value={count / total} />
           <span className="tabular-nums">
@@ -87,7 +105,7 @@ export function Nav() {
           </span>
         </a>
       </div>
-      <nav className="no-scrollbar overflow-x-auto border-t border-line/70 xl:hidden" aria-label="Demo-uri">
+      <nav className="no-scrollbar overflow-x-auto border-t border-line/70 lg:hidden" aria-label="Demo-uri">
         <ul className="flex w-max gap-0.5 px-3 py-2">{LINKS.map((l) => link(l, true))}</ul>
       </nav>
     </header>
@@ -114,10 +132,10 @@ export function Hero() {
             {...rise(0)}
             className="max-w-[13ch] font-display text-[clamp(2.75rem,6.6vw,5.5rem)] font-semibold leading-[0.96] tracking-[-0.042em] text-balance"
           >
-            Nouă sarcini reale. Rezolvate live, cu Claude.
+            Sarcinile voastre reale. Rezolvate live, cu Claude.
           </motion.h1>
           <motion.p {...rise(1)} className="mt-7 max-w-[54ch] text-[17px] leading-[1.65] text-ink-2 md:text-lg">
-            Monitorizare, rapoarte, audit, propuneri, design și mailul către client. Apoi trei sarcini în care Claude lucrează direct în Drive, Gmail, Calendar și Slack. Pe materialul echipei, cu cifrele reale și cu tot ce se întâmplă în fundal la vedere.
+            {DEMOS.length} sarcini din săptămâna agenției, în {PACKS.length} pachete, pe roluri: {PACKS.map((p) => p.role.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' și $1')}. Fiecare rulează live, pe materialul echipei, cu tot ce face Claude în fundal la vedere.
           </motion.p>
           <motion.div {...rise(2)} className="mt-9 flex flex-wrap gap-3">
             <a
@@ -145,44 +163,44 @@ export function Hero() {
               {count ? `${count} din ${total} rulate` : `${total} demo-uri, în ordine`}
             </span>
           </div>
-          <TocList demos={CORE_DEMOS} progress={progress} />
-          <div className="mx-4 mb-1 mt-2 border-t border-line pt-3 text-[12px] font-medium text-muted">
-            Direct în aplicațiile voastre
-          </div>
-          <TocList demos={CONNECTOR_DEMOS} progress={progress} />
+          {PACKS.map((p) => (
+            <TocPack key={p.id} pack={p} progress={progress} />
+          ))}
         </motion.div>
       </div>
     </section>
   )
 }
 
-function TocList({ demos, progress }) {
+function TocPack({ pack, progress }) {
   return (
-    <ol className="space-y-0.5">
-      {demos.map((d) => (
-        <li key={d.id}>
-          <a
-            href={`#${d.id}`}
-            className="group grid grid-cols-[28px_minmax(0,1fr)] gap-3 rounded-2xl px-4 py-3 transition-colors hover:bg-paper"
-          >
-            <span className="pt-[3px]">
+    <div className="border-t border-line pb-1.5 first-of-type:border-t-0">
+      <a href={`#${packAnchor(pack)}`} className="flex items-center gap-2.5 px-4 pb-1.5 pt-3 hover:text-ink">
+        <span className="grid size-5 place-items-center rounded-full bg-ink text-[11px] font-semibold text-white">{pack.n}</span>
+        <span className="text-[13px] font-semibold text-ink">{pack.role}</span>
+        <span className="ml-auto">
+          <PackCount pack={pack} progress={progress} />
+        </span>
+      </a>
+      <ol>
+        {pack.items.map((d) => (
+          <li key={d.id}>
+            <a
+              href={`#${d.id}`}
+              className="group grid grid-cols-[24px_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-4 py-[7px] transition-colors hover:bg-paper"
+            >
               {progress[d.id] ? (
                 <Check className="size-[18px]" />
               ) : (
-                <span className="font-display text-[13px] font-medium tabular-nums text-muted group-hover:text-ink">{d.n}</span>
+                <span className="font-display text-[12.5px] font-medium tabular-nums text-muted group-hover:text-ink">{d.n}</span>
               )}
-            </span>
-            <span className="min-w-0">
-              <span className="flex items-baseline justify-between gap-3">
-                <span className="truncate text-[14.5px] font-medium text-ink">{d.title}</span>
-                <span className="hidden shrink-0 text-[12px] text-muted sm:inline">{d.client}</span>
-              </span>
-              <span className="mt-0.5 block truncate text-[13px] text-muted">{d.short}</span>
-            </span>
-          </a>
-        </li>
-      ))}
-    </ol>
+              <span className="truncate text-[14px] font-medium text-ink">{d.title}</span>
+              <span className="hidden text-[12px] text-muted sm:inline">{d.client}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
   )
 }
 
@@ -245,7 +263,7 @@ export function Intro() {
               ))}
             </ol>
             <p className="mt-8 border-t border-line pt-5 text-[14.5px] leading-relaxed text-ink-2">
-              Mai întâi un exercițiu scurt: cum ați rezolva voi o sarcină. Apoi șase sarcini din săptămâna voastră și trei în care Claude lucrează direct în aplicații. La fiecare, banda „În culise” arată pe scurt ce face Claude în fundal: ce aplicație deschide și ce decide. La final, ultimele două exerciții, ca să vedem ce s-a schimbat.
+              Mai întâi un exercițiu scurt: cum ați rezolva voi o sarcină. Apoi demo-urile, în {PACKS.length} pachete pe roluri: {PACKS.map((p) => p.role.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' și $1')}. La fiecare, banda „În culise” arată pe scurt ce face Claude în fundal: ce aplicație deschide și ce decide. La final, ultimele două exerciții, ca să vedem ce s-a schimbat.
             </p>
           </div>
         </div>
@@ -260,11 +278,11 @@ const CLAUDE_STEPS = [
   { term: 'Echipa decide', text: 'Rezultatul e o propunere: voi îl verificați, îl ajustați și îl trimiteți.' },
 ]
 
-export function DemoSection({ demo, children }) {
+export function DemoSection({ demo, pack, children }) {
   const { progress } = useSessionStats()
   const done = progress[demo.id]
   return (
-    <section id={demo.id} className="scroll-mt-28 border-t border-line xl:scroll-mt-20">
+    <section id={demo.id} className="scroll-mt-28 border-t border-line lg:scroll-mt-20">
       <div className="mx-auto max-w-[1240px] px-4 py-20 md:px-8 md:py-24">
         <header className="mb-12 grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-16">
           <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 md:gap-x-7">
@@ -272,10 +290,25 @@ export function DemoSection({ demo, children }) {
               {demo.n}
             </span>
             <div>
+              {pack && (
+                <a
+                  href={`#${packAnchor(pack)}`}
+                  className="mb-3 inline-flex items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-3 text-[12.5px] font-medium text-ink-2 hover:border-line-strong"
+                >
+                  <span className="grid size-5 place-items-center rounded-full bg-ink text-[11px] font-semibold text-white">{pack.n}</span>
+                  {pack.role} · {pack.items.indexOf(demo) + 1} din {pack.items.length}
+                </a>
+              )}
               <h2 className="font-display text-[clamp(2rem,3.6vw,3rem)] font-semibold leading-[1.02] tracking-[-0.035em]">
                 {demo.title}
               </h2>
               <p className="mt-4 max-w-[62ch] text-[16px] leading-[1.65] text-ink-2">{demo.lede}</p>
+              {demo.gain && (
+                <p className="mt-4 flex max-w-[62ch] items-start gap-2.5 text-[15px] font-medium leading-snug text-ink">
+                  <span className="mt-px shrink-0 rounded-md bg-keep-soft px-1.5 py-0.5 text-[12px] font-semibold text-keep">Ce câștigați</span>
+                  {demo.gain}
+                </p>
+              )}
             </div>
           </div>
           <dl className="grid grid-cols-3 gap-x-6 gap-y-1 pl-[calc(2.4ch+1.25rem)] text-[13px] md:pl-0 lg:grid-cols-1 lg:gap-y-3 lg:text-right">
@@ -337,35 +370,72 @@ export function DemoSection({ demo, children }) {
   )
 }
 
-/** Pauza dintre cele șase demo-uri și A, B, C: de aici, materialul vine direct din aplicații. */
-export function ConnectorsInterlude() {
+/** Începutul unui pachet: pentru cine e, ce problemă rezolvă și ce câștigă echipa, apoi demo-urile lui. */
+export function PackIntro({ pack }) {
+  const { progress } = useSessionStats()
+  const manual = pack.items.reduce((s, d) => s + (d.manual ?? 0), 0)
   return (
-    <section id="conectori" className="scroll-mt-28 border-t border-line bg-ink text-white xl:scroll-mt-20">
-      <div className="mx-auto grid max-w-[1240px] gap-10 px-4 py-16 md:px-8 md:py-20 lg:grid-cols-[0.9fr_1.1fr] lg:items-end lg:gap-16">
-        <div>
-          <h2 className="max-w-[16ch] font-display text-[clamp(2rem,3.6vw,3rem)] font-semibold leading-[1.02] tracking-[-0.035em]">
-            Acum, direct în aplicațiile voastre
-          </h2>
+    <section id={packAnchor(pack)} className="scroll-mt-28 border-t border-line bg-ink text-white lg:scroll-mt-20">
+      <div className="mx-auto max-w-[1240px] px-4 py-16 md:px-8 md:py-24">
+        <div className="grid gap-10 lg:grid-cols-[1fr_0.95fr] lg:gap-16">
+          <div>
+            <p className="flex items-center gap-3 text-[13px] font-medium text-white/60">
+              <span className="grid size-7 place-items-center rounded-full bg-white text-[13px] font-semibold text-ink">{pack.n}</span>
+              Pachetul {pack.n} din {PACKS.length} · {pack.who}
+            </p>
+            <h2 className="mt-5 font-display text-[clamp(2.4rem,5vw,4rem)] font-semibold leading-[0.98] tracking-[-0.04em]">
+              {pack.role}
+            </h2>
+            <p className="mt-3 max-w-[22ch] font-display text-[clamp(1.35rem,2.2vw,1.8rem)] font-medium leading-[1.15] tracking-[-0.02em] text-white/70">
+              {pack.title}
+            </p>
+            <p className="mt-6 max-w-[58ch] text-[16.5px] leading-[1.7] text-white/75">{pack.problem}</p>
+          </div>
+
+          <div className="lg:pt-12">
+            <h3 className="text-[13px] font-semibold text-white/60">Ce câștigă echipa</h3>
+            <ul className="mt-4 space-y-4">
+              {pack.gains.map(([term, text]) => (
+                <li key={term} className="grid grid-cols-[22px_minmax(0,1fr)] gap-3">
+                  <span className="mt-0.5 grid size-[22px] place-items-center rounded-full bg-keep text-white">
+                    <svg viewBox="0 0 16 16" className="size-3" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M3.5 8.5l3 3 6-7" />
+                    </svg>
+                  </span>
+                  <p className="text-[15.5px] leading-snug text-white/75">
+                    <span className="font-semibold text-white">{term}.</span> {text}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-7 rounded-2xl border border-white/12 bg-white/[0.05] px-5 py-4 text-[14.5px] leading-snug text-white/75">
+              <span className="font-display text-[26px] font-semibold tracking-[-0.02em] text-white">~{fmtMinutes(manual)}</span>
+              <br />
+              de muncă de mână în aceste {pack.items.length} sarcini. Cu Claude, câteva secunde fiecare.
+            </p>
+          </div>
         </div>
-        <div>
-          <p className="max-w-[58ch] text-[16.5px] leading-[1.7] text-white/75">
-            Până aici, materialul a intrat ca fișier. În următoarele trei demo-uri, Claude îl ia singur: caută în Drive, citește mailurile, verifică în calendar și anunță echipa în Slack. Urmăriți banda „În culise”: arată fiecare aplicație deschisă și fiecare decizie, pe o singură linie.
-          </p>
-          <ul className="mt-8 grid gap-2 sm:grid-cols-3">
-            {CONNECTOR_DEMOS.map((d) => (
-              <li key={d.id}>
-                <a
-                  href={`#${d.id}`}
-                  className="block h-full rounded-2xl border border-white/12 bg-white/[0.04] p-4 transition-colors hover:border-white/30 hover:bg-white/[0.08]"
-                >
-                  <span className="font-display text-[22px] font-semibold text-white/40">{d.n}</span>
-                  <span className="mt-1 block text-[14.5px] font-medium leading-snug">{d.title}</span>
-                  <span className="mt-1 block text-[12.5px] text-white/55">{d.source}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
+
+        <ol className="mt-12 grid gap-2 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
+          {pack.items.map((d) => (
+            <li key={d.id}>
+              <a
+                href={`#${d.id}`}
+                className="flex h-full flex-col rounded-2xl border border-white/12 bg-white/[0.04] p-4 transition-colors hover:border-white/30 hover:bg-white/[0.08]"
+              >
+                <span className="flex items-center justify-between">
+                  <span className="font-display text-[20px] font-semibold tabular-nums text-white/45">{d.n}</span>
+                  {progress[d.id] && <Check className="size-5" />}
+                </span>
+                <span className="mt-1 block text-[15px] font-semibold leading-snug">{d.title}</span>
+                <span className="mt-1.5 block flex-1 text-[13px] leading-snug text-white/60">{d.gain}</span>
+                <span className="mt-3 block text-[12px] text-white/45">
+                  {d.client} · ~{fmtMinutes(d.manual)} de mână
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   )
