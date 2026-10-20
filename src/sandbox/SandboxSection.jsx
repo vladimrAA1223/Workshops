@@ -11,7 +11,7 @@ const LINKS = [
 /** Primul exercițiu, înainte de demo-uri. */
 export function SandboxBefore() {
   return (
-    <section id="incearca" className="scroll-mt-24 border-t border-line lg:scroll-mt-20">
+    <section id="incearca" className="scroll-mt-28 border-t border-line xl:scroll-mt-20">
       <div className="mx-auto max-w-[1240px] px-4 py-20 md:px-8 md:py-24">
         <header className="mb-10 grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 md:gap-x-7">
           <span className="font-display text-[clamp(2rem,3.6vw,3rem)] font-medium leading-[1.02] tracking-[-0.035em] text-line-strong tabular-nums">
@@ -35,7 +35,7 @@ export function SandboxBefore() {
 /** Ultimele două exerciții, după demo-uri, plus linkurile și statistica pentru prezentator. */
 export function SandboxAfter() {
   return (
-    <section id="exercitii" className="scroll-mt-24 border-t border-line lg:scroll-mt-20">
+    <section id="exercitii" className="scroll-mt-28 border-t border-line xl:scroll-mt-20">
       <div className="mx-auto max-w-[1240px] px-4 py-20 md:px-8 md:py-24">
         <header className="mb-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:items-end lg:gap-16">
           <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 md:gap-x-7">

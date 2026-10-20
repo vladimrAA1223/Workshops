@@ -7,6 +7,16 @@ import { EASE } from '../lib'
 const FLAT = RAW_NUMBERS.flatMap((g) => g.items)
 const NUMBER = /(\d[\d.,]*%?|−\d+)/
 
+// Ce face Claude în fundal, pentru banda „În culise”
+const TRACE = [
+  { phase: 'gathering', app: 'drive', text: 'Adună cifrele verificate din demo-urile 1 și 2' },
+  { phase: 'thinking', app: 'think', text: 'Clientul va întreba de ce a scăzut engagementul' },
+  { phase: 'thinking', app: 'think', text: 'Nu ascund scăderea: o explic prin volum și buget' },
+  { phase: 'thinking', app: 'think', text: 'Propunerea rămâne propunere, decizia e a clientului' },
+  { phase: 'building', app: 'gmail', text: 'Scrie ciorna în Gmail, fără să o trimită' },
+  { phase: 'done', app: 'check', text: 'Ciorna așteaptă revizia echipei' },
+]
+
 export default function Demo6Email() {
   return (
     <Transformation
@@ -26,6 +36,7 @@ export default function Demo6Email() {
       gatherEvery={150}
       stepCount={EMAIL.paragraphs.length + 2}
       stepDelays={[300, 450, 1300, 1100, 1500, 1400, 600, 600]}
+      trace={TRACE}
       renderInput={(ctx) => <Numbers ctx={ctx} />}
       renderOutput={(ctx) => <Draft ctx={ctx} />}
     />

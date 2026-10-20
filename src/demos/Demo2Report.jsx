@@ -3,6 +3,18 @@ import Transformation from '../components/Transformation'
 import { CORRECTIONS, REPORT_CLAIMS } from '../data'
 import { EASE } from '../lib'
 
+// Ce face Claude în fundal, pentru banda „În culise”
+const TRACE = [
+  { phase: 'gathering', app: 'socialinsider', text: 'Deschide raportul exportat: 4 indicatori-cheie' },
+  { phase: 'gathering', app: 'facebook', text: 'Ia datele brute ale celor 3 postări' },
+  { phase: 'thinking', app: 'think', text: 'Formula corectă: interacțiuni împărțit la reach' },
+  { phase: 'thinking', app: 'think', text: '36 / 54.211 = 0,07%. Raportul spune 2,05%' },
+  { phase: 'thinking', app: 'think', text: 'KALIF are 41.676 reach, raportul arată 0' },
+  { phase: 'building', app: 'check', text: 'Recalculează fiecare indicator din datele brute' },
+  { phase: 'building', app: 'check', text: 'Pune calculul lângă fiecare cifră corectată' },
+  { phase: 'done', app: 'check', text: '4 din 4 cifre-cheie corectate' },
+]
+
 export default function Demo2Report() {
   return (
     <Transformation
@@ -22,6 +34,7 @@ export default function Demo2Report() {
       gatherEvery={220}
       stepCount={CORRECTIONS.length + 2}
       stepDelays={[300, 1100, 1100, 1100, 1100, 900]}
+      trace={TRACE}
       renderInput={(ctx) => <ReportCard ctx={ctx} />}
       renderOutput={(ctx) => <Corrections ctx={ctx} />}
     />

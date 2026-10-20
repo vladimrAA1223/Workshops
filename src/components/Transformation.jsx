@@ -1,7 +1,30 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { AnimatePresence, animate, motion, useReducedMotion } from 'framer-motion'
 import ClaudeOrb from './ClaudeOrb'
+import Backstage from './Backstage'
 import { EASE, fmt } from '../lib'
+import { fmtMinutes, markDone } from '../progress'
+
+// Demo-ul din care face parte transformarea, pus de DemoSection: id-ul pentru progres și estimarea manuală.
+export const DemoContext = createContext(null)
+
+const PHASE_ORDER = { gathering: 0, thinking: 1, building: 2, done: 3 }
+
+// Intervalele fazelor, în ms de la Rulează. Folosite și pentru animație, și pentru momentele din „În culise”.
+function timeline({ sourceCount, gather, think, stepCount, stepDelays, stepEvery, reduce }) {
+  const gathering = [120, 120 + sourceCount * gather]
+  const t0 = gathering[1] + (reduce ? 0 : 750)
+  const thinking = [t0, t0 + think]
+  const steps = []
+  let t = thinking[1]
+  for (let j = 0; j < stepCount; j++) {
+    t += reduce ? 60 : stepDelays?.[j] ?? stepEvery
+    steps.push(t)
+  }
+  const building = [thinking[1], t]
+  const done = t + (reduce ? 100 : 750)
+  return { gathering, thinking, building, steps, done: [done, done + 900] }
+}
 
 /**
  * Tiparul „Transformare”, același în toate demo-urile:
@@ -10,6 +33,9 @@ import { EASE, fmt } from '../lib'
  * Fazele: idle → gathering (elementele zboară spre centru) → thinking → building (rezultatul se construiește) → done.
  * Fiecare demo primește un `ctx` cu faza, câte elemente au fost citite (`processed`),
  * câți pași de rezultat au apărut (`revealed`) și `source(i)`, un ref pentru elementul de intrare i.
+ *
+ * `trace` e lista pașilor din fundal pentru banda „În culise”: { phase, app, text }.
+ * Pașii unei faze se împart egal în intervalul ei.
  */
 export default function Transformation({
   inputTitle,
@@ -29,14 +55,46 @@ export default function Transformation({
   renderOutput,
   placeholder = 'Rezultatul se construiește aici.',
   wideOutput = false,
+  trace = [],
 }) {
   const reduce = useReducedMotion()
+  const demo = useContext(DemoContext)
   const [phase, setPhase] = useState('idle')
   const [processed, setProcessed] = useState(0)
   const [revealed, setRevealed] = useState(0)
   const [thinkIdx, setThinkIdx] = useState(0)
+  const [traced, setTraced] = useState(0)
   const [ghosts, setGhosts] = useState([])
   const [elapsed, setElapsed] = useState(0)
+
+  const spans = useMemo(
+    () =>
+      timeline({
+        sourceCount,
+        gather: reduce ? 0 : gatherEvery,
+        think: reduce ? 300 : thinkFor,
+        stepCount,
+        stepDelays,
+        stepEvery,
+        reduce,
+      }),
+    [sourceCount, gatherEvery, thinkFor, stepCount, stepDelays, stepEvery, reduce],
+  )
+
+  // Pașii din fundal, ordonați pe faze, fiecare cu momentul lui (ms de la Rulează).
+  const timed = useMemo(() => {
+    const sorted = trace
+      .map((e, i) => ({ ...e, i }))
+      .sort((a, b) => PHASE_ORDER[a.phase] - PHASE_ORDER[b.phase] || a.i - b.i)
+    const byPhase = {}
+    return sorted.map((e) => {
+      const list = sorted.filter((x) => x.phase === e.phase)
+      const k = (byPhase[e.phase] = (byPhase[e.phase] ?? -1) + 1)
+      const [a, b] = spans[e.phase]
+      const ms = e.phase === 'done' ? a + 80 + k * 380 : a + ((b - a) * (k + 0.25)) / list.length
+      return { ...e, ms, t: ms / 1000 }
+    })
+  }, [trace, spans])
 
   const timers = useRef([])
   const sources = useRef([])
@@ -82,6 +140,7 @@ export default function Transformation({
     setProcessed(0)
     setRevealed(0)
     setThinkIdx(0)
+    setTraced(0)
     setGhosts([])
   }
 
@@ -99,26 +158,24 @@ export default function Transformation({
       })
     }
 
-    let t = 120 + sourceCount * g + (reduce ? 0 : 750)
-    const think = reduce ? 300 : thinkFor
+    const [t, tEnd] = spans.thinking
     at(t, () => {
       setPhase('thinking')
       setThinkIdx(Math.min(1, thinking.length - 1))
     })
-    const slice = think / Math.max(1, thinking.length - 1)
+    const slice = (tEnd - t) / Math.max(1, thinking.length - 1)
     for (let k = 2; k < thinking.length; k++) at(t + (k - 1) * slice, () => setThinkIdx(k))
-    t += think
 
-    at(t, () => setPhase('building'))
-    for (let j = 0; j < stepCount; j++) {
-      t += reduce ? 60 : stepDelays?.[j] ?? stepEvery
-      at(t, () => setRevealed(j + 1))
-    }
-    t += reduce ? 100 : 750
-    at(t, () => {
-      setElapsed((performance.now() - startedAt.current) / 1000)
+    at(tEnd, () => setPhase('building'))
+    spans.steps.forEach((ms, j) => at(ms, () => setRevealed(j + 1)))
+    at(spans.done[0], () => {
+      const secs = (performance.now() - startedAt.current) / 1000
+      setElapsed(secs)
       setPhase('done')
+      markDone(demo?.id, secs)
     })
+
+    timed.forEach((e, k) => at(e.ms, () => setTraced(k + 1)))
   }
 
   const running = phase !== 'idle' && phase !== 'done'
@@ -138,7 +195,7 @@ export default function Transformation({
     gathering: `Citește ${processed} din ${sourceCount}`,
     thinking: 'Analizează',
     building: `Construiește ${revealed} din ${stepCount}`,
-    done: `Rezultat gata în ${fmt(elapsed, 1)} secunde`,
+    done: `Gata în ${fmt(elapsed, 1)} s${demo?.manual ? ` · de mână ~${fmtMinutes(demo.manual)}` : ''}`,
   }[phase]
 
   const ctx = { phase, processed, revealed, source, running, done: phase === 'done' }
@@ -191,6 +248,8 @@ export default function Transformation({
         </div>
       </div>
 
+      {timed.length > 0 && <Backstage trace={timed} shown={traced} phase={phase} />}
+
       <div
         ref={stage}
         className={`relative grid ${
@@ -230,6 +289,7 @@ export default function Transformation({
                 </AnimatePresence>
               </div>
             </div>
+            {demo?.manual && <SavedTimer minutes={demo.manual} progress={Math.min(1, progress)} phase={phase} />}
           </div>
         </div>
 
@@ -249,6 +309,55 @@ export default function Transformation({
             />
           ))}
         </div>
+      </div>
+    </div>
+  )
+}
+
+// 5400 → „1:30:00”
+const clock = (s) => {
+  const t = Math.round(s)
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${Math.floor(t / 3600)}:${pad(Math.floor((t % 3600) / 60))}:${pad(t % 60)}`
+}
+
+/** Cronometrul de muncă manuală economisită: urcă odată cu progresul, până la estimarea demo-ului. */
+function SavedTimer({ minutes, progress, phase }) {
+  const reduce = useReducedMotion()
+  const total = minutes * 60
+  const target = phase === 'done' ? total : total * progress
+  const [shown, setShown] = useState(0)
+  const from = useRef(0)
+
+  useEffect(() => {
+    if (reduce || phase === 'idle') {
+      from.current = target
+      setShown(target)
+      return
+    }
+    const c = animate(from.current, target, {
+      duration: phase === 'done' ? 0.9 : 0.6,
+      ease: 'linear',
+      onUpdate: (v) => {
+        from.current = v
+        setShown(v)
+      },
+    })
+    return () => c.stop()
+  }, [target, phase, reduce])
+
+  const done = phase === 'done'
+  return (
+    <div
+      className={`ml-auto shrink-0 rounded-2xl border px-3.5 py-2.5 text-right transition-colors duration-500 lg:ml-0 lg:w-[152px] lg:text-center ${
+        done ? 'border-keep/30 bg-keep-soft' : 'border-line bg-surface'
+      }`}
+    >
+      <div className={`font-display text-[22px] font-semibold leading-none tabular-nums tracking-[-0.02em] ${done ? 'text-keep' : 'text-ink'}`}>
+        {clock(shown)}
+      </div>
+      <div className="mt-1.5 text-[11.5px] leading-snug text-muted">
+        {done ? 'ore de muncă economisite' : `ore economisite, din ~${fmtMinutes(minutes)}`}
       </div>
     </div>
   )

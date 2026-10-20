@@ -24,6 +24,18 @@ function Matched({ text }) {
   )
 }
 
+// Ce face Claude în fundal, pentru banda „În culise”
+const TRACE = [
+  { phase: 'gathering', app: 'monitor', text: 'Deschide exportul de monitorizare: 12 rezultate pentru „Adama”' },
+  { phase: 'gathering', app: 'monitor', text: 'Citește sursa și titlul fiecărei mențiuni' },
+  { phase: 'thinking', app: 'think', text: '„Adama Traoré” e fotbalist, nu compania' },
+  { phase: 'thinking', app: 'think', text: '„Adama i Evu” e sârbă: Adam și Eva' },
+  { phase: 'thinking', app: 'think', text: 'Terenurile scoase la vânzare: nu știu dacă ADAMA e creditorul, deci la echipă' },
+  { phase: 'building', app: 'sheets', text: 'Scrie decizia și motivul pe fiecare rând' },
+  { phase: 'building', app: 'check', text: 'Recalculează vizualizările doar pe mențiunile sigure' },
+  { phase: 'done', app: 'check', text: '3 mențiuni neclare așteaptă decizia echipei' },
+]
+
 export default function Demo1Monitoring() {
   return (
     <Transformation
@@ -42,6 +54,7 @@ export default function Demo1Monitoring() {
       sourceNoun="mențiuni"
       stepCount={MENTIONS.length + 1}
       stepDelays={[...MENTIONS.map(() => 360), 800]}
+      trace={TRACE}
       renderInput={(ctx) => <RawMentions ctx={ctx} />}
       renderOutput={(ctx) => <Filtered ctx={ctx} />}
     />
