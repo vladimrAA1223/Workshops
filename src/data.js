@@ -1,10 +1,13 @@
 // Toate datele demo-urilor, local. Nimic nu se încarcă din rețea.
 
-export const DEMOS = [
+import { EXTRA_DEMOS } from './data-noi'
+
+// Definițiile demo-urilor. Ordinea și numărul vin din PACKS, mai jos.
+const DEMO_DEFS = [
   {
     id: 'filtrare',
+    manual: 60, // minute, estimare pentru varianta de mână
     nav: 'Filtrare',
-    n: '01',
     title: 'Filtrarea monitorizării',
     lede: 'Exportul de monitorizare prinde tot ce conține „Adama”: fotbaliști, nume de persoane, chiar Adam și Eva în sârbă.',
     how: [
@@ -23,8 +26,8 @@ export const DEMOS = [
   },
   {
     id: 'raport',
+    manual: 90,
     nav: 'Raport',
-    n: '02',
     title: 'Raportul care se contrazice',
     lede: 'Raportul automat spune că engagementul a crescut. Cifrele din spatele lui spun altceva.',
     how: [
@@ -43,8 +46,8 @@ export const DEMOS = [
   },
   {
     id: 'audit',
+    manual: 180,
     nav: 'Audit',
-    n: '03',
     title: 'Auditul competitorului',
     lede: 'Un audit de competitor înseamnă de obicei ore de numărat postări de mână.',
     how: [
@@ -63,8 +66,8 @@ export const DEMOS = [
   },
   {
     id: 'propunere',
+    manual: 120,
     nav: 'Propunere',
-    n: '04',
     title: 'Propunerea vs brief-ul',
     lede: 'O propunere lungă, scrisă de mai mulți oameni, adună mici neconcordanțe.',
     how: [
@@ -83,8 +86,8 @@ export const DEMOS = [
   },
   {
     id: 'infografic',
+    manual: 45,
     nav: 'Infografic',
-    n: '05',
     title: 'Infografic editabil',
     lede: 'O imagine generată cu AI e plată: o greșeală de tipar înseamnă să o regenerezi pe toată.',
     how: [
@@ -103,8 +106,8 @@ export const DEMOS = [
   },
   {
     id: 'mail',
+    manual: 40,
     nav: 'Mail',
-    n: '06',
     title: 'Mailul către client',
     lede: 'După analiză vine partea delicată: să-i explici clientului cifrele, inclusiv pe cele care au scăzut.',
     how: [
@@ -121,7 +124,150 @@ export const DEMOS = [
     period: 'Raport 1–15 oct, propunere 16–31 oct',
     source: 'Cifrele din demo 1 și 2',
   },
+
+  {
+    id: 'calendar',
+    manual: 120,
+    nav: 'Calendar',
+    title: 'Brief-ul devine calendar',
+    lede: 'Brief-ul de digital e în Drive, concursurile se țin într-un tabel, sărbătorile sunt în calendar. Planul pe decembrie are nevoie de toate trei.',
+    how: [
+      'Claude caută brief-ul în Drive și extrage cerințele de livrare, nu tot documentul.',
+      'Deschide tabelul de concursuri și calendarul lunii, ca să știe ce s-a făcut și ce urmează.',
+      'Scrie calendarul în Sheets, cu sursa fiecărei postări, și pregătește mesajul pentru echipă.',
+    ],
+    hook: {
+      line: 'Câte postări cere brief-ul în decembrie: 4 sau 10? Și mai e un concurs de făcut anul ăsta?',
+      sub: 'Răspunsurile sunt în trei aplicații diferite. Claude le citește pe toate, voi aprobați calendarul.',
+    },
+    short: 'Brief, tabel de concursuri și calendar, adunate într-un plan pe decembrie.',
+    client: 'Caraiman',
+    period: 'Decembrie 2026',
+    source: 'Drive, Sheets, Calendar',
+  },
+  {
+    id: 'sedinta',
+    manual: 60,
+    nav: 'Ședință',
+    title: 'Pregătirea ședinței',
+    lede: 'Înainte de ședința lunară, informația e împrăștiată: întrebări în mail, cifre în Drive, promisiuni în minuta trecută.',
+    how: [
+      'Claude găsește ședința în calendar și caută firele de mail cu clientul din ultimele două săptămâni.',
+      'Deschide raportul recalculat, monitorizarea filtrată și minuta ședinței trecute.',
+      'Scrie o pagină de pregătire: ce întreabă clientul, cifrele de adus și ce am promis.',
+    ],
+    hook: {
+      line: 'Ce i-am promis clientului la ședința trecută? Termenul e chiar azi.',
+      sub: 'Claude citește minuta pe care nimeni n-a mai deschis-o și o leagă de mailurile noi.',
+    },
+    short: 'Mail, calendar și Drive, adunate într-o pagină de pregătire.',
+    client: 'ADAMA România',
+    period: 'Joi, 22 octombrie, 10:00',
+    source: 'Gmail, Calendar, Drive',
+  },
+  {
+    id: 'comentarii',
+    manual: 90,
+    nav: 'Comentarii',
+    title: 'Comentariile din weekend',
+    lede: 'Luni dimineață, pagina are zece comentarii noi. Unele sunt întrebări simple, unul e o reclamație, unul nu poate aștepta.',
+    how: [
+      'Claude citește comentariile noi de pe pagină și ghidul de răspunsuri al clientului.',
+      'Le sortează: răspuns propus, mulțumire, de escaladat sau spam, cu motivul scris.',
+      'Urgențele ajung în Slack la echipă; răspunsurile rămân ciorne până le aprobați.',
+    ],
+    hook: {
+      line: 'Unul din cele zece comentarii descrie o urgență medicală. L-ați fi găsit primul?',
+      sub: 'Claude nu dă sfaturi medicale și nu inventează prețuri. Trimite mai departe ce nu e al lui să decidă.',
+    },
+    short: 'Zece comentarii sortate, cu ciorne de răspuns și escaladări în Slack.',
+    client: 'Medical Park',
+    period: 'Weekend, 17–18 octombrie',
+    source: 'Facebook, ghid de răspunsuri, Slack',
+  },
 ]
+
+// Ce câștigă echipa din fiecare demo, într-o propoziție.
+const GAINS = {
+  filtrare: 'Clientul primește cifra reală, nu una umflată de fotbaliști cu același nume.',
+  raport: 'Nicio cifră greșită nu mai pleacă cu numele agenției pe ea.',
+  audit: 'O după-amiază de numărat postări devine un tabel în câteva secunde.',
+  calendar: 'Calendarul lunii respectă brief-ul din prima, cu sursa fiecărei postări.',
+  comentarii: 'Ce e urgent ajunge primul la echipă, iar restul are răspunsul gata de aprobat.',
+  propunere: 'Greșelile mici din propunere se prind înainte să coste puncte.',
+  'brief-ore': 'Strategia pleacă la client verificată față de brief, brandbook și ore.',
+  intrebari: 'Clientul primește un mesaj cu două decizii, nu șapte întrebări.',
+  mail: 'Mailul greu, cel cu scăderea, are o ciornă calmă în câteva secunde.',
+  sedinta: 'Intrați în ședință știind ce întreabă clientul și ce i-ați promis.',
+  infografic: 'O literă greșită se corectează direct, fără să refaceți imaginea.',
+  sparring: 'Designerul are răspunsul pe loc, iar clientul primește doar întrebările mari.',
+}
+
+// Minute, estimare pentru varianta de mână, la demo-urile din data-noi.js
+const EXTRA_MANUAL = { 'brief-ore': 120, sparring: 60, intrebari: 45 }
+
+// Pachetele, pe roluri. Ordinea de aici e ordinea din site.
+const PACK_DEFS = [
+  {
+    id: 'social',
+    role: 'Social media',
+    who: 'Pentru echipa de social media',
+    title: 'Mai puțin numărat, mai mult gândit',
+    problem:
+      'Social media înseamnă multe cifre și multe postări: monitorizări de curățat, rapoarte de verificat, competitori de numărat, calendare și comentarii. Partea mecanică mănâncă ziua.',
+    gains: [
+      ['Cifre corecte', 'Claude recalculează din datele brute, nu copiază din rezumat.'],
+      ['Ore înapoi', 'Numărătoarea și sortarea durează secunde, nu o după-amiază.'],
+      ['Voi decideți', 'Ce e neclar sau sensibil ajunge la voi, cu motivul scris.'],
+    ],
+    demos: ['filtrare', 'raport', 'audit', 'calendar', 'comentarii'],
+  },
+  {
+    id: 'client',
+    role: 'Account management',
+    who: 'Pentru account manageri și client service',
+    title: 'Mai puține runde cu clientul',
+    problem:
+      'Account managerul ține legătura: verifică ce pleacă la client, adună întrebările, scrie mailurile grele și pregătește ședințele. Informația e împrăștiată în documente, mailuri și minute.',
+    gains: [
+      ['Verificat înainte să plece', 'Propunerea, strategia și orele, comparate cu brief-ul și brandbook-ul.'],
+      ['Un singur mesaj', 'Clientul primește doar deciziile care sunt ale lui, cu opțiuni.'],
+      ['Pregătit de ședință', 'Ce întreabă clientul și ce i-ați promis, pe o pagină.'],
+    ],
+    demos: ['propunere', 'brief-ore', 'intrebari', 'mail', 'sedinta'],
+  },
+  {
+    id: 'design',
+    role: 'Design',
+    who: 'Pentru designeri',
+    title: 'Răspunsul vine pe loc, nu peste două zile',
+    problem:
+      'Designerul pierde timp pe două lucruri: întrebări mici care așteaptă zile după client și imagini generate care nu se pot corecta fără să le refaci.',
+    gains: [
+      ['Brandbook-ul răspunde', 'Culoare, font, tagline, cu pagina exactă din manual.'],
+      ['Doar ce contează la client', 'Întrebările mari pleacă cu mesajul deja scris.'],
+      ['Editabil', 'Corectezi un cuvânt, nu refaci tot vizualul.'],
+    ],
+    demos: ['infografic', 'sparring'],
+  },
+]
+
+const BY_ID = Object.fromEntries(
+  [...DEMO_DEFS, ...EXTRA_DEMOS.map((d) => ({ ...d, manual: EXTRA_MANUAL[d.id] }))].map((d) => [d.id, d]),
+)
+
+// Toate demo-urile, în ordinea pachetelor, numerotate continuu: 01, 02, …
+export const DEMOS = PACK_DEFS.flatMap((p) => p.demos.map((id) => ({ ...BY_ID[id], pack: p.id, gain: GAINS[id] }))).map(
+  (d, i) => ({ ...d, n: String(i + 1).padStart(2, '0') }),
+)
+
+export const PACKS = PACK_DEFS.map((p, i) => ({
+  ...p,
+  n: i + 1,
+  items: DEMOS.filter((d) => d.pack === p.id),
+}))
+
+export const packOf = (id) => PACKS.find((p) => p.id === id || p.demos.includes(id))
 
 /* ───────────── Demo 1: Filtrarea monitorizării ───────────── */
 
@@ -259,4 +405,105 @@ export const EMAIL = {
     'Pentru 16–31 octombrie propunem 5 postări și boost pe cele mai relevante dintre ele, ca acoperirea să nu mai depindă de o singură postare. Dacă direcția vi se potrivește, revenim cu calendarul și bugetul.',
     'Cu stimă,\nEchipa de social media',
   ],
+}
+
+/* ───────────── Demo A: Brief-ul devine calendar ───────────── */
+// Cerințele vin din „Romania_Caraiman - Digital brief”. Tabelul de concursuri e ilustrativ.
+
+export const BRIEF_SOURCES = [
+  { app: 'drive', from: 'Digital brief, p. 9', text: 'Off season: 4 postări pe lună' },
+  { app: 'drive', from: 'Digital brief, p. 9', text: 'On season, în campania NTP: 8–10 postări pe lună' },
+  { app: 'drive', from: 'Digital brief, p. 9', text: '4 concursuri cu premii pe an, pe Facebook' },
+  { app: 'drive', from: 'Brand calendar, p. 3', text: 'Decembrie: X-Mas Equity, pe TV și digital' },
+  { app: 'drive', from: 'Poziționare, p. 11', text: 'Pauza binemeritată, ca o cabană în drum de munte' },
+  { app: 'drive', from: 'Digital brief, p. 3', text: 'Același mesaj și look & feel pe toate touchpoint-urile' },
+  { app: 'sheets', from: 'Tracker concursuri 2026', text: '3 din 4 făcute: martie, iunie, august' },
+  { app: 'calendar', from: 'Calendar, decembrie', text: '1 Decembrie, Ziua Națională · 25 Decembrie, Crăciunul' },
+]
+
+export const CALENDAR_PLAN = [
+  { date: '01.12', day: 'Ma', format: 'Foto', title: 'O pauză binemeritată, de 1 Decembrie', why: 'Moment cheie', src: 'Calendar' },
+  { date: '04.12', day: 'Vi', format: 'Concurs', title: 'Câștigă un weekend la cabană, pentru patru', why: 'Concursul 4 din 4', src: 'Tracker' },
+  { date: '11.12', day: 'Vi', format: 'Reel', title: 'Drumul spre casă, cu o oprire la cabană', why: 'X-Mas Equity', src: 'Brand calendar' },
+  { date: '18.12', day: 'Vi', format: 'Carusel', title: '5 cabane unde îți tragi sufletul de sărbători', why: 'Poziționare', src: 'Brief p. 11' },
+]
+
+export const CALENDAR_CHECKS = [
+  { ok: true, text: '4 postări, cât cere brief-ul pentru off season' },
+  { ok: true, text: 'Concursul 4 din 4 intră în decembrie' },
+  { ok: true, text: 'Reel-ul preia mesajul X-Mas din TV' },
+  { ok: true, text: 'Mențiunea 18+ și consum responsabil, pe fiecare postare' },
+  { ok: false, text: 'De decis: anunțul câștigătorilor, pe 14.12, ar fi a 5-a postare' },
+]
+
+/* ───────────── Demo B: Pregătirea ședinței ───────────── */
+// Mailurile și minuta sunt ilustrative; cifrele sunt cele din demo-urile 1 și 2.
+
+export const MEETING_SOURCES = [
+  { app: 'calendar', from: 'Joi 22.10, 10:00', text: 'Review lunar ADAMA, 45 min, 4 participanți' },
+  { app: 'gmail', from: '16.10, marketing ADAMA', text: '„De ce a scăzut engagementul față de septembrie?”' },
+  { app: 'gmail', from: '17.10, marketing ADAMA', text: '„Ne puteți propune o idee pentru lansarea de primăvară?”' },
+  { app: 'gmail', from: '19.10, intern', text: 'Bugetul de boost pe noiembrie nu e aprobat încă' },
+  { app: 'drive', from: 'Raport recalculat, 1–15 oct', text: 'Engagement 0,07%, reach 54.211' },
+  { app: 'drive', from: 'Monitorizare filtrată', text: '7.946 vizualizări sigur despre ADAMA' },
+  { app: 'drive', from: 'Ciornă mail, 16–31 oct', text: 'Propunere: 5 postări și boost · netrimisă' },
+  { app: 'drive', from: 'Minuta ședinței, 24.09', text: 'Agenția trimite calendarul pe noiembrie până pe 20.10' },
+]
+
+export const MEETING_PREP = {
+  title: 'Review lunar ADAMA',
+  when: 'Joi, 22 octombrie, 10:00 · 45 min',
+  asks: [
+    { q: 'De ce a scăzut engagementul?', a: '0,07% pe reach. Trei postări, cu boost doar pe KALIF. Explicația e deja în ciorna de mail.', src: 'Gmail, 16.10' },
+    { q: 'O idee pentru lansarea de primăvară', a: 'Nu e pregătită. Propunem să revenim cu ea la ședința din noiembrie.', src: 'Gmail, 17.10' },
+  ],
+  numbers: [
+    { v: '54.211', k: 'reach' },
+    { v: '0,07%', k: 'engagement' },
+    { v: '41.676', k: 'reach KALIF' },
+    { v: '7.946', k: 'vizualizări sigure' },
+  ],
+  warnings: [
+    { title: 'Calendarul pe noiembrie e promis pentru azi', note: 'Din minuta din 24.09. Trimiteți-l înainte de ședință.', src: 'Drive, minuta' },
+    { title: 'Bugetul de boost pe noiembrie nu e aprobat', note: 'Nu îl promitem joi.', src: 'Gmail, intern' },
+    { title: 'Propunerea pentru 16–31 oct n-a plecat', note: 'Clientul nu a văzut-o încă. Poate pleca azi, împreună cu calendarul.', src: 'Drive, ciornă' },
+  ],
+  agenda: [
+    ['Rezultatele din 1–15 octombrie', 10],
+    ['De ce a scăzut engagementul', 10],
+    ['Propunerea pentru 16–31 octombrie', 15],
+    ['Calendarul pe noiembrie, pașii următori', 10],
+  ],
+}
+
+/* ───────────── Demo C: Comentariile din weekend ───────────── */
+// Comentarii și ghid de răspunsuri ilustrative. Răspunsurile trimit la site, nu inventează prețuri sau detalii.
+
+// decision: reply = răspuns propus, thanks = mulțumire, escalate = la echipă, hide = spam
+export const COMMENTS = [
+  { id: 1, who: 'M. P.', when: 'Sâm 09:12', text: 'Cât costă un RMN la genunchi?', decision: 'reply',
+    reason: 'Prețul nu e în ghid: nu îl inventez', reply: 'Bună ziua! Tarifele actualizate sunt pe site, la RMN. Colegii de la programări vă confirmă și disponibilitatea.' },
+  { id: 2, who: 'D. C.', when: 'Sâm 13:47', text: 'Am așteptat două ore la urgențe. Inadmisibil.', decision: 'escalate', route: '#relatii-pacienti',
+    reason: 'Reclamație: o preia echipa de relații cu pacienții', reply: 'Ne pare rău pentru așteptare. V-am scris în privat, ca să aflăm detaliile.' },
+  { id: 3, who: 'A. R.', when: 'Sâm 16:05', text: 'Mulțumesc echipei de la ortopedie, m-au pus pe picioare!', decision: 'thanks',
+    reason: 'Mesaj pozitiv', reply: 'Vă mulțumim! Transmitem mesajul echipei de ortopedie.' },
+  { id: 4, who: 'I. S.', when: 'Sâm 21:40', text: 'Am dureri în piept de ieri seară, ce pot să iau?', decision: 'escalate', urgent: true, route: '#relatii-pacienti',
+    reason: 'Simptom acut: fără sfat medical, direct la echipă', reply: 'Vă rugăm să sunați acum la 112 sau să mergeți la cea mai apropiată unitate de urgență. Un coleg vă scrie în privat.' },
+  { id: 5, who: 'L. T.', when: 'Dum 08:30', text: 'Faceți programări și sâmbăta?', decision: 'reply',
+    reason: 'Răspuns din ghid: program', reply: 'Da, și sâmbăta. Intervalul orar și programarea online sunt pe site.' },
+  { id: 6, who: 'Premii Rapide', when: 'Dum 10:02', text: 'CÂȘTIGĂ 5.000 LEI!!! intră pe bit.ly/premiu-azi', decision: 'hide',
+    reason: 'Link suspect, fără legătură cu pagina' },
+  { id: 7, who: 'G. N.', when: 'Dum 11:18', text: 'Acceptați decontare prin casa de asigurări?', decision: 'reply',
+    reason: 'Răspuns din ghid: decontare', reply: 'Pentru o parte din servicii, da. Lista e pe site, la secțiunea Asigurări.' },
+  { id: 8, who: 'E. V.', when: 'Dum 14:55', text: 'Sora mea a fost operată la voi luna trecută. Totul a fost impecabil.', decision: 'thanks',
+    reason: 'Mesaj pozitiv', reply: 'Mulțumim pentru încredere și multă sănătate surorii dumneavoastră!' },
+  { id: 9, who: 'R. B.', when: 'Dum 18:21', text: 'Niște incompetenți, toți.', decision: 'escalate', route: '#social-medicalpark',
+    reason: 'Negativ, fără detalii: echipa decide dacă răspundem' },
+  { id: 10, who: 'S. O.', when: 'Dum 20:09', text: 'Unde se parchează la clinica nouă?', decision: 'reply',
+    reason: 'Răspuns din ghid: acces', reply: 'Există parcare pentru pacienți. Indicațiile de acces sunt pe pagina clinicii.' },
+]
+
+export const SLACK_ALERT = {
+  channel: '#relatii-pacienti',
+  text: 'Urgent: comentariu de sâmbătă, 21:40, cu dureri în piept. Am pregătit un răspuns care trimite la 112. Îl publicați voi, după ce îl verificați.',
 }

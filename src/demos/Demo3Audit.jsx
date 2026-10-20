@@ -26,6 +26,17 @@ const ROWS = CHANNEL_PROFILE.map((c) => {
 })
 const TOTAL_PAID = ROWS.reduce((s, r) => s + r.paid, 0)
 
+// Ce face Claude în fundal, pentru banda „În culise”
+const TRACE = [
+  { phase: 'gathering', app: 'facebook', text: 'Citește postările publice de pe Facebook și Instagram' },
+  { phase: 'gathering', app: 'web', text: 'Citește postările de pe TikTok și YouTube' },
+  { phase: 'thinking', app: 'think', text: 'Pe canale: 5 Facebook, 5 Instagram, 3 TikTok, 1 YouTube' },
+  { phase: 'thinking', app: 'think', text: 'Promovate: 6 din 14, mai ales produsul și concursurile' },
+  { phase: 'thinking', app: 'think', text: 'Tonul diferă pe canal: TikTok e ironic, YouTube cinematic' },
+  { phase: 'building', app: 'sheets', text: 'Construiește tabelul de audit, rând cu rând' },
+  { phase: 'done', app: 'check', text: 'Cifrele sunt numărate. Concluziile rămân la echipă' },
+]
+
 export default function Demo3Audit() {
   return (
     <Transformation
@@ -46,6 +57,7 @@ export default function Demo3Audit() {
       stepCount={ROWS.length + 1}
       stepDelays={[300, 750, 750, 750, 800]}
       wideOutput
+      trace={TRACE}
       renderInput={(ctx) => <Pile ctx={ctx} />}
       renderOutput={(ctx) => <AuditTable ctx={ctx} />}
     />

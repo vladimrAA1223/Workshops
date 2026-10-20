@@ -1,4 +1,5 @@
-// Demo-urile A, B, C: adăugate separat de cele șase, pe clientul Caraiman.
+// Demo-urile pe Caraiman din pachetele de account management și design (fostele A, B, C).
+// Numărul și locul lor în site vin din PACKS, în data.js.
 // Regulile de brand sunt din Caraiman Brand Manual, EN, sept. 2024 (paginile din PDF-ul complet).
 // Fragmentul de strategie și orele din demo-ul A sunt ilustrative: demo-ul live folosește fișierele reale.
 

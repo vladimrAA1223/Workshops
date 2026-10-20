@@ -6,6 +6,18 @@ import { EASE } from '../lib'
 
 const ORDER = ['a', 'b', 'c']
 
+// Ce face Claude în fundal, pentru banda „În culise”
+const TRACE = [
+  { phase: 'gathering', app: 'project', text: 'Primește lista cu 7 întrebări pentru client' },
+  { phase: 'gathering', app: 'project', text: 'Caută răspunsurile în brief și în brandbook' },
+  { phase: 'thinking', app: 'think', text: 'Tagline-ul și evenimentele au deja răspuns în documente' },
+  { phase: 'thinking', app: 'think', text: 'Persona e livrabilul nostru: nu întrebăm clientul' },
+  { phase: 'thinking', app: 'think', text: 'Limba și bugetul de trial chiar sunt decizii ale clientului' },
+  { phase: 'building', app: 'check', text: 'Sortează: 3 au răspuns, 2 rezolvăm noi, 2 merg la client' },
+  { phase: 'building', app: 'gmail', text: 'Scrie un singur mesaj cu cele două decizii' },
+  { phase: 'done', app: 'check', text: 'Mesajul așteaptă să-l trimiteți voi' },
+]
+
 export default function DemoCQuestions() {
   return (
     <Transformation
@@ -26,6 +38,7 @@ export default function DemoCQuestions() {
       stepCount={CLIENT_LIST.length + 1}
       stepDelays={[...CLIENT_LIST.map(() => 520), 1100]}
       wideOutput
+      trace={TRACE}
       renderInput={(ctx) => <List ctx={ctx} />}
       renderOutput={(ctx) => <Sorted ctx={ctx} />}
     />

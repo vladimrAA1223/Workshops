@@ -10,6 +10,18 @@ const CARD = {
   red: 'border-drop/30 bg-drop-soft/25',
 }
 
+// Ce face Claude în fundal, pentru banda „În culise”
+const TRACE = [
+  { phase: 'gathering', app: 'project', text: 'Primește 5 întrebări de la designeri' },
+  { phase: 'gathering', app: 'project', text: 'Deschide brandbook-ul și jurnalul de decizii' },
+  { phase: 'thinking', app: 'think', text: 'Magenta și movul sunt marcate greșit în paletă, p. 16' },
+  { phase: 'thinking', app: 'think', text: 'Headline-ul se scrie în Monea Alegante, nu în Montserrat' },
+  { phase: 'thinking', app: 'think', text: 'Limba pe social nu are regulă explicită: decide clientul' },
+  { phase: 'building', app: 'check', text: 'Verde 3, galben 1, roșu 1' },
+  { phase: 'building', app: 'docs', text: 'Scrie mesajul pentru client, cu două opțiuni și o recomandare' },
+  { phase: 'done', app: 'project', text: 'Notează decizia galbenă în jurnalul de decizii' },
+]
+
 export default function DemoBSparring() {
   return (
     <Transformation
@@ -30,6 +42,7 @@ export default function DemoBSparring() {
       stepCount={DESIGNER_QUESTIONS.length + 1}
       stepDelays={[700, 800, 800, 1100, 1300, 900]}
       wideOutput
+      trace={TRACE}
       renderInput={(ctx) => <Questions ctx={ctx} />}
       renderOutput={(ctx) => <Answers ctx={ctx} />}
     />

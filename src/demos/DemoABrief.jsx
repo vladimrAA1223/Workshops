@@ -13,6 +13,19 @@ const ROW = {
   client: 'border-drop/60 bg-drop-soft/55',
 }
 
+// Ce face Claude în fundal, pentru banda „În culise”
+const TRACE = [
+  { phase: 'gathering', app: 'project', text: 'Deschide fragmentul de strategie și tabelul de ore' },
+  { phase: 'gathering', app: 'project', text: 'Deschide brief-ul Caraiman 2026 și brandbook-ul de 110 pagini' },
+  { phase: 'thinking', app: 'think', text: 'Tonul „cabanierului” e chiar cel din brandbook, p. 2' },
+  { phase: 'thinking', app: 'think', text: 'Lângă logo merge tagline-ul scurt, nu cel lung (p. 55)' },
+  { phase: 'thinking', app: 'think', text: 'Brief-ul cere 8–10 postări în lunile de trial, strategia are 4' },
+  { phase: 'thinking', app: 'think', text: '8–10 postări × 4 h înseamnă 32–40 h, față de 16 h alocate' },
+  { phase: 'building', app: 'docs', text: 'Notează 7 constatări, fiecare cu pagina sursă' },
+  { phase: 'building', app: 'check', text: 'Separă: 3 în regulă, 2 rezolvăm intern, 2 decide clientul' },
+  { phase: 'done', app: 'check', text: 'Două întrebări pentru client, fiecare cu o recomandare' },
+]
+
 export default function DemoABrief() {
   const [focus, setFocus] = useState(null)
   return (
@@ -34,6 +47,7 @@ export default function DemoABrief() {
       stepCount={FINDINGS.length + 1}
       stepDelays={[...FINDINGS.map(() => 650), 900]}
       wideOutput
+      trace={TRACE}
       renderInput={(ctx) => <Input ctx={ctx} focus={focus} />}
       renderOutput={(ctx) => <Findings ctx={ctx} focus={focus} setFocus={setFocus} />}
     />

@@ -4,6 +4,17 @@ import Transformation from '../components/Transformation'
 import { FLAGS, PROPOSAL } from '../data'
 import { EASE } from '../lib'
 
+// Ce face Claude în fundal, pentru banda „În culise”
+const TRACE = [
+  { phase: 'gathering', app: 'drive', text: 'Deschide propunerea tehnică' },
+  { phase: 'gathering', app: 'drive', text: 'Deschide brief-ul (ToR), pentru comparație' },
+  { phase: 'thinking', app: 'think', text: 'Perioada din propunere nu e cea din ToR' },
+  { phase: 'thinking', app: 'think', text: 'Capitolul 05 apare o dată „of 05” și o dată „of 06”' },
+  { phase: 'thinking', app: 'think', text: '100K din 900K înseamnă 11%, nu 13%' },
+  { phase: 'building', app: 'docs', text: 'Lasă un comentariu pe fiecare rând cu problemă' },
+  { phase: 'done', app: 'check', text: '3 neconcordanțe, fiecare cu rândul exact' },
+]
+
 export default function Demo4Proposal() {
   const [focus, setFocus] = useState(null)
   return (
@@ -24,6 +35,7 @@ export default function Demo4Proposal() {
       gatherEvery={95}
       stepCount={FLAGS.length + 1}
       stepDelays={[400, 1000, 1000, 900]}
+      trace={TRACE}
       renderInput={(ctx) => <Document ctx={ctx} focus={focus} />}
       renderOutput={(ctx) => <Flags ctx={ctx} focus={focus} setFocus={setFocus} />}
     />

@@ -6,6 +6,15 @@ import { EASE, fmt } from '../lib'
 
 const share = INFOGRAPHIC.highlight.part / INFOGRAPHIC.highlight.total
 
+// Ce face Claude în fundal, pentru banda „În culise”
+const TRACE = [
+  { phase: 'gathering', app: 'file', text: 'Primește imaginea: infografic_adama_v3.png' },
+  { phase: 'thinking', app: 'think', text: '„vizualzări”: lipsește un „i”' },
+  { phase: 'thinking', app: 'think', text: 'Cifrele se potrivesc cu raportul recalculat din demo 2' },
+  { phase: 'building', app: 'code', text: 'Reconstruiește imaginea ca componentă: texte, cifre, grafic' },
+  { phase: 'done', app: 'check', text: 'Fiecare text se poate corecta direct' },
+]
+
 export default function Demo5Infographic() {
   return (
     <Transformation
@@ -25,6 +34,7 @@ export default function Demo5Infographic() {
       gatherEvery={190}
       stepCount={7}
       stepDelays={[300, 420, 420, 420, 420, 520, 600]}
+      trace={TRACE}
       renderInput={(ctx) => <FlatImage ctx={ctx} />}
       renderOutput={(ctx) => <LiveInfographic ctx={ctx} />}
     />
