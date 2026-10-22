@@ -6,23 +6,23 @@ import { EXTRA_DEMOS } from './data-noi'
 const DEMO_DEFS = [
   {
     id: 'filtrare',
-    manual: 60, // minute, estimare pentru varianta de mână
-    nav: 'Filtrare',
-    title: 'Filtrarea monitorizării',
-    lede: 'Exportul de monitorizare prinde tot ce conține „Adama”: fotbaliști, nume de persoane, chiar Adam și Eva în sârbă.',
+    manual: 90, // minute, estimare pentru varianta de mână
+    nav: 'Listening',
+    title: 'Monitorizare și listening',
+    lede: 'Exportul de monitorizare prinde tot ce conține „Adama”: fotbaliști, nume de persoane, chiar Adam și Eva în sârbă. Iar clientul vrea să știe și ce spun oamenii.',
     how: [
-      'Exportul de monitorizare intră așa cum vine, cu toate potrivirile pe „Adama”.',
+      'Exportul de monitorizare intră așa cum vine, împreună cu comentariile de la postările proprii.',
       'Claude citește fiecare mențiune în context și decide: despre companie, zgomot sau de verificat, cu motivul scris.',
-      'Vizualizările se recalculează doar pe ce e sigur. Cele neclare rămân la echipă.',
+      'Răspunde la întrebările de listening: ce mențiuni contează, la ce comentarii trebuie răspuns și ce problemă se repetă.',
     ],
     hook: {
-      line: 'Câte din cele 22.215 vizualizări raportate sunt de fapt despre ADAMA? Mai puține decât crezi.',
-      sub: 'Merge la fel pentru 12 mențiuni sau pentru 200. Cifra care ajunge la client e cea reală.',
+      line: 'Câte din cele 22.215 vizualizări sunt despre ADAMA? Și ce problemă apare iar și iar în comentarii?',
+      sub: 'Cifra corectă pentru client, plus semnalele pe care altfel le găsești doar citind tot.',
     },
-    short: '12 mențiuni brute, separate în reale, zgomot și de verificat.',
+    short: 'Mențiuni filtrate, comentarii de răspuns și problema recurentă.',
     client: 'ADAMA România',
     period: '1–15 octombrie 2026',
-    source: 'Export monitorizare',
+    source: 'Export monitorizare, comentarii Facebook',
   },
   {
     id: 'raport',
@@ -53,36 +53,36 @@ const DEMO_DEFS = [
     how: [
       'Postările competitorului intră adunate de pe toate canalele, nesortate.',
       'Claude le grupează pe canal, le numără și clasifică pilonul, tonul și promovarea.',
-      'Rezultatul e un tabel de audit pe care echipa îl validează și îl duce mai departe.',
+      'Rezultatul e un tabel de audit și o privire de ansamblu: ce face bine competitorul și ce înseamnă asta pentru Caraiman.',
     ],
     hook: {
       line: 'Câte postări pe lună face competitorul, pe fiecare canal? De obicei afli după o după-amiază de numărat.',
       sub: 'Numărătoarea o face Claude. Vouă vă rămâne partea care contează: concluziile.',
     },
-    short: 'O grămadă de postări devine un tabel de audit.',
+    short: 'O grămadă de postări devine un tabel de audit și un competitor overview.',
     client: 'Ciucaș, competitor',
     period: 'Septembrie 2026',
     source: 'Postări publice, 4 canale',
   },
   {
     id: 'propunere',
-    manual: 120,
+    manual: 300,
     nav: 'Propunere',
-    title: 'Propunerea vs brief-ul',
-    lede: 'O propunere lungă, scrisă de mai mulți oameni, adună mici neconcordanțe.',
+    title: 'Propunerea vs ToR',
+    lede: 'O propunere de licitație de 56 de slide-uri, scrisă de mai mulți oameni. Întrebarea nu e doar dacă are greșeli, ci dacă răspunde la tot ce punctează evaluatorul.',
     how: [
-      'Propunerea și brief-ul intră împreună.',
-      'Claude citește propunerea rând cu rând: perioade, numerotare, calcule.',
-      'Fiecare neconcordanță e semnalată cu rândul exact, ca să o corectați pe loc.',
+      'Propunerea tehnică și ToR-ul intră întregi, împreună.',
+      'Claude ia fiecare criteriu de evaluare și fiecare cerință obligatorie din ToR și caută dovada în propunere, cu slide-ul.',
+      'Iese o fișă: ce punctează, ce lipsește, ce e riscant, ce e de corectat și ce faceți până la depunere.',
     ],
     hook: {
-      line: 'Trei greșeli mici într-o propunere de licitație. Oricare dintre ele poate costa puncte.',
-      sub: 'Un al doilea cititor care nu obosește la pagina 40 și compară fiecare cifră cu brief-ul.',
+      line: 'Propunerea arată foarte bine. Dar punctează la toate criteriile din ToR?',
+      sub: 'Două criterii nu au nicio dovadă în propunere. Le găsește Claude acum, nu evaluatorul după depunere.',
     },
-    short: 'Neconcordanțe găsite rând cu rând, cu trimitere la sursă.',
-    client: 'Propunere tehnică',
-    period: 'Verificare înainte de trimitere',
-    source: 'Propunere și brief (ToR)',
+    short: 'Propunerea, verificată criteriu cu criteriu față de ToR, cu planul până la depunere.',
+    client: 'UNICEF, licitație SBC',
+    period: 'Înainte de depunere',
+    source: 'Propunere tehnică (56 slide-uri), ToR Annex B',
   },
   {
     id: 'infografic',
@@ -146,6 +146,46 @@ const DEMO_DEFS = [
     source: 'Drive, Sheets, Calendar',
   },
   {
+    id: 'vizual',
+    manual: 30,
+    nav: 'Vizual live',
+    title: 'Vizualul, verificat live',
+    lede: 'Designerul a terminat vizualul. Înainte să plece la client, ar trebui verificat față de brandbook: culori, logo, tagline, fonturi, limbă. De obicei, verificarea o face clientul, la prima rundă de feedback.',
+    how: [
+      'Faceți o poză vizualului, chiar acum, cu telefonul, sau alegeți fișierul.',
+      'Claude îl compară cu brief-ul și brandbook-ul Caraiman, regulă cu regulă, cu pagina pentru fiecare.',
+      'Iese verdictul: ce e în regulă, ce corectează designerul și ce întrebare merge la client.',
+    ],
+    hook: {
+      line: 'Nu e o simulare. Arătați-i lui Claude un vizual și vedeți ce găsește.',
+      sub: 'Verificarea rulează live, pe regulile reale din brandbook-ul Caraiman. Clientul primește vizualul deja corect.',
+    },
+    short: 'O poză făcută pe loc, verificată de Claude față de brief și brandbook.',
+    client: 'Caraiman',
+    period: 'Live, în sală',
+    source: 'Brief și brandbook Caraiman',
+  },
+  {
+    id: 'contract',
+    manual: 240,
+    nav: 'Contract',
+    title: 'Sănătatea contractului',
+    lede: 'De obicei afli că un contract pierde bani la final de an, când e prea târziu. Livrările, orele, cererile din mail și KPI-urile sunt în patru locuri diferite.',
+    how: [
+      'Claude citește contractul, timesheet-ul, trackerul de livrări, KPI-urile din Socialinsider și cererile din mail.',
+      'Compară ce s-a promis cu ce s-a livrat și cu cât s-a lucrat, pe zece luni.',
+      'Iese o fișă de sănătate: ce e în regulă, unde pierde agenția bani și ce discutați cu clientul.',
+    ],
+    hook: {
+      line: 'Câți bani lasă agenția pe masă în contractul ăsta?',
+      sub: 'Ore lucrate peste contract, cereri venite pe mail, un livrabil uitat. Fiecare mic, împreună cât un salariu.',
+    },
+    short: 'Zece luni de contract: livrări, ore, bani și KPI, pe o singură fișă.',
+    client: 'Caraiman',
+    period: 'Ianuarie–octombrie 2026',
+    source: 'Contract, timesheet, Socialinsider, Gmail',
+  },
+  {
     id: 'sedinta',
     manual: 60,
     nav: 'Ședință',
@@ -169,18 +209,18 @@ const DEMO_DEFS = [
     id: 'comentarii',
     manual: 90,
     nav: 'Comentarii',
-    title: 'Comentariile din weekend',
-    lede: 'Luni dimineață, pagina are zece comentarii noi. Unele sunt întrebări simple, unul e o reclamație, unul nu poate aștepta.',
+    title: 'Community management, cu Claude',
+    lede: 'Weekend, zece comentarii noi pe pagină. Fără cineva de serviciu, primesc răspuns luni. Unul dintre ele nu poate aștepta până luni.',
     how: [
-      'Claude citește comentariile noi de pe pagină și ghidul de răspunsuri al clientului.',
-      'Le sortează: răspuns propus, mulțumire, de escaladat sau spam, cu motivul scris.',
-      'Urgențele ajung în Slack la echipă; răspunsurile rămân ciorne până le aprobați.',
+      'Claude citește comentariile noi și ghidul de răspunsuri al clientului, cu regulile lui.',
+      'Răspunde direct la întrebările din ghid și la mulțumiri. La urgențe răspunde imediat cu 112 și anunță echipa.',
+      'Reclamațiile primesc o ciornă pe care o aprobați voi; spamul e ascuns.',
     ],
     hook: {
-      line: 'Unul din cele zece comentarii descrie o urgență medicală. L-ați fi găsit primul?',
-      sub: 'Claude nu dă sfaturi medicale și nu inventează prețuri. Trimite mai departe ce nu e al lui să decidă.',
+      line: 'Comentariile de sâmbătă primesc răspuns sâmbătă, nu luni dimineață.',
+      sub: 'Claude răspunde după regulile clientului, nu dă sfaturi medicale și nu inventează prețuri. Ce e sensibil ajunge la oameni.',
     },
-    short: 'Zece comentarii sortate, cu ciorne de răspuns și escaladări în Slack.',
+    short: 'Zece comentarii: Claude răspunde la rutină, urgențele și reclamațiile ajung la echipă.',
     client: 'Medical Park',
     period: 'Weekend, 17–18 octombrie',
     source: 'Facebook, ghid de răspunsuri, Slack',
@@ -189,22 +229,22 @@ const DEMO_DEFS = [
 
 // Ce câștigă echipa din fiecare demo, într-o propoziție.
 const GAINS = {
-  filtrare: 'Clientul primește cifra reală, nu una umflată de fotbaliști cu același nume.',
+  filtrare: 'Cifra reală pentru client, comentariile la care trebuie răspuns și problema care se repetă.',
   raport: 'Nicio cifră greșită nu mai pleacă cu numele agenției pe ea.',
-  audit: 'O după-amiază de numărat postări devine un tabel în câteva secunde.',
+  audit: 'O după-amiază de numărat postări devine un tabel și un competitor overview, în câteva secunde.',
   calendar: 'Calendarul lunii respectă brief-ul din prima, cu sursa fiecărei postări.',
-  comentarii: 'Ce e urgent ajunge primul la echipă, iar restul are răspunsul gata de aprobat.',
-  propunere: 'Greșelile mici din propunere se prind înainte să coste puncte.',
-  'brief-ore': 'Strategia pleacă la client verificată față de brief, brandbook și ore.',
+  comentarii: 'Comentariile primesc răspuns și în weekend, iar ce e sensibil ajunge la oameni.',
+  propunere: 'Știți ce punctează și ce lipsește din propunere înainte de depunere, nu după evaluare.',
+  contract: 'Vedeți unde pierde agenția bani înainte de reînnoire, nu după.',
   intrebari: 'Clientul primește un mesaj cu două decizii, nu șapte întrebări.',
   mail: 'Mailul greu, cel cu scăderea, are o ciornă calmă în câteva secunde.',
   sedinta: 'Intrați în ședință știind ce întreabă clientul și ce i-ați promis.',
   infografic: 'O literă greșită se corectează direct, fără să refaceți imaginea.',
-  sparring: 'Designerul are răspunsul pe loc, iar clientul primește doar întrebările mari.',
+  vizual: 'Vizualul ajunge la client deja verificat față de brandbook, nu după o rundă de feedback.',
 }
 
 // Minute, estimare pentru varianta de mână, la demo-urile din data-noi.js
-const EXTRA_MANUAL = { 'brief-ore': 120, sparring: 60, intrebari: 45 }
+const EXTRA_MANUAL = { intrebari: 45 }
 
 // Pachetele, pe roluri. Ordinea de aici e ordinea din site.
 const PACK_DEFS = [
@@ -230,11 +270,11 @@ const PACK_DEFS = [
     problem:
       'Account managerul ține legătura: verifică ce pleacă la client, adună întrebările, scrie mailurile grele și pregătește ședințele. Informația e împrăștiată în documente, mailuri și minute.',
     gains: [
-      ['Verificat înainte să plece', 'Propunerea, strategia și orele, comparate cu brief-ul și brandbook-ul.'],
+      ['Contractul sub control', 'Livrări, ore și bani, văzute pe tot anul, nu la final.'],
       ['Un singur mesaj', 'Clientul primește doar deciziile care sunt ale lui, cu opțiuni.'],
       ['Pregătit de ședință', 'Ce întreabă clientul și ce i-ați promis, pe o pagină.'],
     ],
-    demos: ['propunere', 'brief-ore', 'intrebari', 'mail', 'sedinta'],
+    demos: ['propunere', 'contract', 'intrebari', 'mail', 'sedinta'],
   },
   {
     id: 'design',
@@ -242,13 +282,13 @@ const PACK_DEFS = [
     who: 'Pentru designeri',
     title: 'Răspunsul vine pe loc, nu peste două zile',
     problem:
-      'Designerul pierde timp pe două lucruri: întrebări mici care așteaptă zile după client și imagini generate care nu se pot corecta fără să le refaci.',
+      'Designerul pierde timp pe două lucruri: runde de feedback pentru greșeli de brand pe care le putea prinde singur și imagini generate care nu se pot corecta fără să le refaci.',
     gains: [
-      ['Brandbook-ul răspunde', 'Culoare, font, tagline, cu pagina exactă din manual.'],
+      ['Verificat pe loc', 'Claude se uită la vizual și spune ce nu respectă brandbook-ul, cu pagina.'],
       ['Doar ce contează la client', 'Întrebările mari pleacă cu mesajul deja scris.'],
       ['Editabil', 'Corectezi un cuvânt, nu refaci tot vizualul.'],
     ],
-    demos: ['infografic', 'sparring'],
+    demos: ['infografic', 'vizual'],
   },
 ]
 
@@ -266,6 +306,55 @@ export const PACKS = PACK_DEFS.map((p, i) => ({
   n: i + 1,
   items: DEMOS.filter((d) => d.pack === p.id),
 }))
+
+/* ───────────── Conectorii și unde se aplică ───────────── */
+// kind: conector = se leagă direct din Claude; export = fișierul exportat intră în proiect; integrare = se configurează o dată
+
+export const CONNECTOR_KINDS = {
+  conector: { label: 'Conector', note: 'Se leagă direct din Claude, o dată, cu contul vostru.' },
+  export: { label: 'Prin export', note: 'Exportul obișnuit (CSV, PDF) intră în proiect.' },
+  integrare: { label: 'Integrare', note: 'Se configurează o dată, împreună cu un FDE.' },
+}
+
+export const CONNECTORS = [
+  { app: 'drive', name: 'Google Drive', kind: 'conector', does: 'Caută și citește brief-uri, contracte, rapoarte și brandbook-uri. Scrie în Docs și Sheets.', teams: ['social', 'client', 'design'], demos: ['calendar', 'propunere', 'contract', 'sedinta'] },
+  { app: 'gmail', name: 'Gmail', kind: 'conector', does: 'Citește firele cu clientul, găsește cererile din afara contractului, lasă ciorne. Nu trimite singur.', teams: ['client'], demos: ['contract', 'mail', 'sedinta'] },
+  { app: 'calendar', name: 'Google Calendar', kind: 'conector', does: 'Găsește ședințele și zilele importante, atașează pregătirea la invitație.', teams: ['client', 'social'], demos: ['calendar', 'sedinta'] },
+  { app: 'slack', name: 'Slack', kind: 'conector', does: 'Anunță echipa când e ceva urgent și pregătește mesaje pentru aprobare.', teams: ['social', 'client'], demos: ['calendar', 'comentarii'] },
+  { app: 'figma', name: 'Figma', kind: 'conector', does: 'Citește machetele și le compară cu brandbook-ul înainte să plece la client.', teams: ['design'], demos: ['vizual'] },
+  { app: 'socialinsider', name: 'Socialinsider', kind: 'export', does: 'Datele pe postare intră din export; Claude recalculează ER, reach și likability din datele brute.', teams: ['social', 'client'], demos: ['raport', 'contract'] },
+  { app: 'monitor', name: 'Monitorizare media', kind: 'export', does: 'Exportul de mențiuni intră așa cum vine; Claude separă zgomotul și găsește temele recurente.', teams: ['social'], demos: ['filtrare'] },
+  { app: 'facebook', name: 'Facebook și Instagram', kind: 'integrare', does: 'Citește comentariile și publică răspunsurile de rutină, după regulile clientului.', teams: ['social'], demos: ['comentarii', 'audit'] },
+]
+
+/* ───────────── Pasul următor: un proiect Claude per client ───────────── */
+
+export const NEXT_STEP = {
+  how: [
+    ['Proiectul știe tot', 'Brief-ul, brandbook-ul, contractul, rapoartele și jurnalul de decizii, încărcate o singură dată.'],
+    ['Conectorii aduc restul', 'Drive, Gmail, Calendar și Slack, la zi, fără copy-paste.'],
+    ['Toată echipa lucrează în el', 'Social media, account, design și strategie întreabă același proiect, cu același context.'],
+  ],
+  project: {
+    name: 'ADAMA România',
+    role: 'Feedback partner pentru client',
+    files: ['Brief digital 2026', 'Contract și KPI', 'Brandbook ADAMA', 'Rapoarte Socialinsider', 'Exporturi de monitorizare', 'Ghid de răspunsuri', 'Jurnal de decizii'],
+    connectors: ['drive', 'gmail', 'calendar', 'slack'],
+    teams: [
+      ['Social media', 'Ce comentarii de săptămâna asta cer răspuns?'],
+      ['Account management', 'Ce i-am promis clientului la ultima ședință?'],
+      ['Design', 'Vizualul ăsta respectă brandbook-ul?'],
+      ['Strategie', 'Ce a mers cel mai bine în Q3 și de ce?'],
+    ],
+    partner: 'Înainte să plece ceva la client, proiectul îl citește cu ochii lui: brief-ul, KPI-urile, tonul și ce a cerut data trecută.',
+  },
+  plan: [
+    ['Săptămâna 1', 'Proiectul ADAMA, cu toate documentele și conectorii, pentru toate departamentele.'],
+    ['Săptămâna 2', 'Fiecare departament, pe sarcinile lui reale, cu un FDE alături.'],
+    ['Luna 1', 'Primul raport verificat, prima ședință pregătită, primul contract văzut pe tot anul.'],
+    ['După', 'Același proiect pentru Caraiman și Medical Park.'],
+  ],
+}
 
 export const packOf = (id) => PACKS.find((p) => p.id === id || p.demos.includes(id))
 
@@ -285,6 +374,45 @@ export const MENTIONS = [
   { id: 10, date: '07.10', source: 'Pardoseala.piatra', title: 'Urmăritori noi, printre ei „Adama Traore”', decision: 'drop', reason: 'Nume de persoană' },
   { id: 11, date: '06.10', source: 'Prosport', title: 'Fotbalist de la Dinamo', decision: 'drop', reason: 'Fotbal' },
   { id: 12, date: '04.10', source: 'Știrile Kanal D', title: '„pozovi na raport Adama i Evu”', decision: 'drop', reason: 'Adam și Eva, în sârbă' },
+]
+
+// Comentarii la postările proprii ADAMA, din aceeași perioadă. Ilustrative.
+// reply: trebuie răspuns; priority: răspuns prioritar; topic: pentru temele recurente
+export const OWN_COMMENTS = [
+  { id: 'c1', post: 'KALIF', text: 'Unde găsesc KALIF în Dobrogea? La distribuitorul meu nu e.', reply: true, topic: 'Disponibilitate' },
+  { id: 'c2', post: 'KALIF', text: 'Nici la noi, în Tulcea, nu se găsește.', reply: true, topic: 'Disponibilitate' },
+  { id: 'c3', post: 'Trinity', text: 'Ce doză recomandați la grâu, toamna?', reply: true, topic: 'Doze' },
+  { id: 'c4', post: 'Reel', text: 'Am aplicat anul trecut și nu a ținut pirul. Ce n-am făcut bine?', reply: true, priority: true, topic: 'Eficacitate' },
+  { id: 'c5', post: 'Trinity', text: 'Frumos filmat!', topic: 'Apreciere' },
+]
+
+export const LISTENING = {
+  important: [
+    { source: 'Cotidianul Agricol', text: 'Sultan 50 SC, în presa de specialitate', why: 'Ajunge exact la fermieri' },
+    { source: 'helloromania.uk', text: '„ADAMA oferă soluții împotriva insectelor”', why: 'Mesajul de brand, preluat corect' },
+  ],
+  recurring: { topic: 'Disponibilitatea KALIF', detail: '2 din 5 comentarii întreabă unde se găsește, în Dobrogea și Tulcea', action: 'Semnal pentru echipa de vânzări' },
+}
+
+/* ───────────── Exercițiul 1: raportul Socialinsider, pe postări ───────────── */
+// Aceleași 3 postări ca în demo 2: reach 54.211, 36 de interacțiuni. KPI-urile din contract sunt ilustrative.
+
+export const SI_POSTS = [
+  { post: 'KALIF, rapiță', reach: 41676, pos: 18, neg: 1, comments: 3, shares: 2 },
+  { post: 'Trinity, cereale de toamnă', reach: 7312, pos: 5, neg: 0, comments: 1, shares: 1 },
+  { post: 'Reel „Ai investit prea mult…”', reach: 5223, pos: 3, neg: 1, comments: 1, shares: 0 },
+]
+
+export const SI_CLAIMS = [
+  ['Engagement rate (by reach)', '2,05%, în creștere'],
+  ['Reach total', '54.211'],
+  ['Cea mai văzută postare', 'KALIF, 0 reach'],
+]
+
+export const CONTRACT_KPI = [
+  ['Engagement rate pe reach', 'minimum 1%'],
+  ['Reach în 15 zile', 'minimum 60.000'],
+  ['Likability (reacții pozitive)', 'minimum 85%'],
 ]
 
 export const MONITORING = {
@@ -313,22 +441,47 @@ export const CORRECTIONS = [
 /* ───────────── Demo 3: Auditul competitorului ───────────── */
 // Eșantion ilustrativ de postări pentru demo. Tabelul se calculează din ele.
 
+// url: linkul postării reale. Gol = cardul deschide pagina competitorului de pe acel canal (din COMPETITOR_LINKS).
 export const COMPETITOR_POSTS = [
-  { platform: 'Facebook', date: '02.09', type: 'Foto', caption: 'Weekend la munte? Ciucaș vine cu tine.', pillar: 'Munte și natură', paid: false },
-  { platform: 'Instagram', date: '03.09', type: 'Reel', caption: 'Răsărit pe creastă, cu prietenii.', pillar: 'Prietenie', paid: false },
-  { platform: 'TikTok', date: '05.09', type: 'Video', caption: 'POV: ai ajuns primul la cabană.', pillar: 'Umor', paid: false },
-  { platform: 'Facebook', date: '08.09', type: 'Video', caption: 'Concurs: câștigă o excursie la cabană.', pillar: 'Concursuri', paid: true },
-  { platform: 'Instagram', date: '10.09', type: 'Carusel', caption: 'Ce pui în rucsac pentru o tură de o zi.', pillar: 'Munte și natură', paid: false },
-  { platform: 'YouTube', date: '12.09', type: 'Video', caption: 'Film de brand: muntele e mai aproape.', pillar: 'Brand', paid: true },
-  { platform: 'Instagram', date: '14.09', type: 'Reel', caption: 'Ediția de toamnă, în 10 secunde.', pillar: 'Produs', paid: true },
-  { platform: 'Facebook', date: '15.09', type: 'Carusel', caption: '5 trasee de toamnă în Carpați.', pillar: 'Munte și natură', paid: false },
-  { platform: 'TikTok', date: '17.09', type: 'Video', caption: 'Ce spui când cineva zice „mai e puțin”.', pillar: 'Umor', paid: false },
-  { platform: 'Instagram', date: '21.09', type: 'Foto', caption: 'Seara la cabană.', pillar: 'Prietenie', paid: false },
-  { platform: 'Facebook', date: '22.09', type: 'Foto', caption: 'Ediția limitată de toamnă e la raft.', pillar: 'Produs', paid: true },
-  { platform: 'TikTok', date: '25.09', type: 'Video', caption: 'Ediția de toamnă, unboxing.', pillar: 'Produs', paid: true },
-  { platform: 'Instagram', date: '27.09', type: 'Reel', caption: 'Concurs: excursie la cabană, pentru doi.', pillar: 'Concursuri', paid: true },
-  { platform: 'Facebook', date: '29.09', type: 'Foto', caption: 'Câștigătorii concursului din septembrie.', pillar: 'Concursuri', paid: false },
+  { platform: 'Facebook', date: '02.09', type: 'Foto', caption: 'Weekend la munte? Ciucaș vine cu tine.', pillar: 'Munte și natură', paid: false, url: '' },
+  { platform: 'Instagram', date: '03.09', type: 'Reel', caption: 'Răsărit pe creastă, cu prietenii.', pillar: 'Prietenie', paid: false, url: '' },
+  { platform: 'TikTok', date: '05.09', type: 'Video', caption: 'POV: ai ajuns primul la cabană.', pillar: 'Umor', paid: false, url: '' },
+  { platform: 'Facebook', date: '08.09', type: 'Video', caption: 'Concurs: câștigă o excursie la cabană.', pillar: 'Concursuri', paid: true, url: '' },
+  { platform: 'Instagram', date: '10.09', type: 'Carusel', caption: 'Ce pui în rucsac pentru o tură de o zi.', pillar: 'Munte și natură', paid: false, url: '' },
+  { platform: 'YouTube', date: '12.09', type: 'Video', caption: 'Film de brand: muntele e mai aproape.', pillar: 'Brand', paid: true, url: '' },
+  { platform: 'Instagram', date: '14.09', type: 'Reel', caption: 'Ediția de toamnă, în 10 secunde.', pillar: 'Produs', paid: true, url: '' },
+  { platform: 'Facebook', date: '15.09', type: 'Carusel', caption: '5 trasee de toamnă în Carpați.', pillar: 'Munte și natură', paid: false, url: '' },
+  { platform: 'TikTok', date: '17.09', type: 'Video', caption: 'Ce spui când cineva zice „mai e puțin”.', pillar: 'Umor', paid: false, url: '' },
+  { platform: 'Instagram', date: '21.09', type: 'Foto', caption: 'Seara la cabană.', pillar: 'Prietenie', paid: false, url: '' },
+  { platform: 'Facebook', date: '22.09', type: 'Foto', caption: 'Ediția limitată de toamnă e la raft.', pillar: 'Produs', paid: true, url: '' },
+  { platform: 'TikTok', date: '25.09', type: 'Video', caption: 'Ediția de toamnă, unboxing.', pillar: 'Produs', paid: true, url: '' },
+  { platform: 'Instagram', date: '27.09', type: 'Reel', caption: 'Concurs: excursie la cabană, pentru doi.', pillar: 'Concursuri', paid: true, url: '' },
+  { platform: 'Facebook', date: '29.09', type: 'Foto', caption: 'Câștigătorii concursului din septembrie.', pillar: 'Concursuri', paid: false, url: '' },
 ]
+
+// Linkurile reale ale paginilor Ciucaș. Completați-le aici o dată; pe scenă se pot lipi și direct în demo.
+export const COMPETITOR_LINKS = [
+  { platform: 'Facebook', url: '' },
+  { platform: 'Instagram', url: '' },
+  { platform: 'TikTok', url: '' },
+  { platform: 'YouTube', url: '' },
+]
+
+// Privirea de ansamblu pe competitor, din eșantionul de mai sus și din profilul canalelor.
+export const COMPETITOR_OVERVIEW = {
+  positioning: 'Berea muntelui și a prieteniei: drumeții, cabană, concursuri cu excursii.',
+  facts: [
+    ['14', 'postări în septembrie'],
+    ['43%', 'promovate (6 din 14)'],
+    ['4', 'canale active, toate cu video'],
+  ],
+  strengths: ['Domină imaginarul de munte și natură', 'Concursurile cu excursii aduc interacțiune', 'Ton ironic pe TikTok, aproape de public tânăr'],
+  forCaraiman: [
+    'Muntele e deja al lor: Caraiman câștigă pe momentul de pauză, cabana, nu pe peisaj.',
+    'TikTok e folosit puțin (3 postări): loc liber pentru umorul „cabanierului”.',
+    'Promovează mult produsul; Caraiman poate construi întâi relevanța.',
+  ],
+}
 
 export const CHANNEL_PROFILE = [
   { platform: 'Facebook', role: 'Comunitate și promoții', tone: 'Cald, informativ' },
@@ -337,30 +490,67 @@ export const CHANNEL_PROFILE = [
   { platform: 'YouTube', role: 'Film de brand', tone: 'Cinematic' },
 ]
 
-/* ───────────── Demo 4: Propunerea vs brief-ul ───────────── */
+/* ───────────── Demo 6: Propunerea vs ToR ───────────── */
+// Din propunerea tehnică reală (56 de slide-uri) și din Annex B, ToR, RFPS/LRPS-2026-9205086.
+// Persoanele publice din propunere nu sunt numite aici: site-ul poate fi public.
 
-export const PROPOSAL = [
-  { n: 1, text: 'Chapter 04 of 05', kind: 'chapter' },
-  { n: 2, text: 'Campaign architecture', kind: 'heading' },
-  { n: 3, text: 'The campaign runs in three waves, each anchored by a flagship piece of content and supported by paid social and search.' },
-  { n: 4, text: 'Campaign period: January 2026 – July 2027.', flag: 1 },
-  { n: 5, text: 'Wave 1 builds awareness, Wave 2 drives consideration and Wave 3 converts traffic to the campaign website.' },
-  { n: 6, text: 'Chapter 05 of 05', kind: 'chapter', flag: 2 },
-  { n: 7, text: 'Media plan and KPIs', kind: 'heading' },
-  { n: 8, text: 'Paid media is weighted towards Meta and YouTube, with search capturing the intent generated by the flagship content.' },
-  { n: 9, text: 'Website target: 900K visits over the campaign period.' },
-  { n: 10, text: 'Paid social is expected to deliver 100K visits, or 13% of visits.', flag: 3 },
-  { n: 11, text: 'Reporting is monthly, with a full evaluation at the end of the campaign.' },
-  { n: 12, text: 'Chapter 05 of 06', kind: 'chapter', flag: 2 },
-  { n: 13, text: 'Media plan and KPIs (continued)', kind: 'heading' },
-  { n: 14, text: 'Each wave is reviewed against its KPIs before the next one is released.' },
+export const TENDER_SOURCES = [
+  { doc: 'Propunere', ref: 'Slide 3, 20, 45', text: '„Chapter 01 of 05”, apoi „05 of 06” și „06 of 06”' },
+  { doc: 'Propunere', ref: 'Slide 5', text: '6% dintre adolescenți au încercat o substanță ilicită (ESPAD 2024)' },
+  { doc: 'Propunere', ref: 'Slide 11', text: 'Insight-ul: povestea Christiane F., Berlin 1978' },
+  { doc: 'Propunere', ref: 'Slide 32', text: 'Secțiunea 14–17: „We co-create with tweens”' },
+  { doc: 'Propunere', ref: 'Slide 36', text: 'Trei persoane publice excluse, fiecare cu motivul' },
+  { doc: 'Propunere', ref: 'Slide 46–50', text: 'Media gratuită: radio edit ca PSA, podcasturi, presă' },
+  { doc: 'Propunere', ref: 'Slide 51', text: 'KPI: 900K sesiuni pe pagină, 100K înscrieri, „13% of visits”' },
+  { doc: 'Propunere', ref: 'Slide 52', text: '„From January 2026, on air for two years”' },
+  { doc: 'ToR', ref: '§6', text: 'Pre-testare obligatorie în focus grupuri, înainte de producție' },
+  { doc: 'ToR', ref: '§8', text: 'Livrabile D1.1–D4.2, cu rapoarte de performanță la două săptămâni' },
+  { doc: 'ToR', ref: '§9', text: 'Criteriile de evaluare, de la gândire strategică la oferta financiară' },
+  { doc: 'ToR', ref: '§11', text: 'Dosar: CV-uri, două campanii cu rezultate, dovezi media pro bono, experiență ONU' },
 ]
 
-export const FLAGS = [
-  { id: 1, title: 'Datele campaniei', quote: '„ianuarie 2026 – iulie 2027”', verdict: 'Nu corespunde brief-ului.', lines: [4] },
-  { id: 2, title: 'Contor capitole', quote: '„05 of 05”, apoi „05 of 06”', verdict: 'Același capitol apare cu două totaluri diferite.', lines: [6, 12] },
-  { id: 3, title: 'Procent de vizite', quote: '„13% of visits”', verdict: 'Nu se potrivește cu 100K / 900K, care înseamnă 11%.', lines: [10] },
+// status: strong = punctează, partial = punctează parțial, missing = nicio dovadă în propunere
+export const TENDER_CRITERIA = [
+  { name: 'Gândire strategică', status: 'strong', note: 'COM-B, insight-ul despre control, platforma „Control is the new cool”.', ref: 'Slide 11–17' },
+  { name: 'Creativitate', status: 'strong', note: 'Două imnuri co-create cu adolescenții, „Cânt cine sunt”.', ref: 'Slide 21–25' },
+  { name: 'Reach și engagement pe social', status: 'strong', note: '9–11M reach, 1,5M interacțiuni, ER estimat 7,5%.', ref: 'Slide 51' },
+  { name: 'Idei virale', status: 'strong', note: '„We sing the comments” și Control Zone la Beach, Please!', ref: 'Slide 48–49' },
+  { name: 'Calitatea strategiei media', status: 'partial', note: 'Ecosistemul e clar, dar lipsesc bugetul și calendarul de difuzare pe canale.', ref: 'Slide 46–50' },
+  { name: 'Vizitatori unici pe pagina UNICEF', status: 'partial', note: 'Propunerea dă 900K sesiuni. ToR-ul cere vizitatori unici, care sunt mai puțini.', ref: 'Slide 51' },
+  { name: 'Aplicabilitate', status: 'partial', note: 'Caravana e „nice to have”, turneul „optional”: evaluatorul citește nesiguranță.', ref: 'Slide 29, 46' },
+  { name: 'Difuzare gratuită TV, radio, outdoor', status: 'partial', note: 'Radio edit ca PSA, dar fără posturi, audiență, număr de difuzări și perioadă. TV și outdoor lipsesc.', ref: 'Slide 50' },
+  { name: 'Persoane publice care susțin campania', status: 'missing', note: 'Niciun nume confirmat. Slide-ul 36 arată doar pe cine am exclus.', ref: 'Slide 34–37' },
+  { name: 'Experiență cu campanii sociale în România', status: 'missing', note: 'Nicio campanie anterioară cu rezultate evaluate.', ref: 'ToR §9, §11' },
 ]
+
+export const TENDER_FINDINGS = {
+  mandatory: [
+    { title: 'Pre-testarea înainte de producție', note: 'ToR-ul o cere ca fază separată. În propunere, focus grupurile sunt doar pentru insight.', ref: 'ToR §6 · slide 29, 32' },
+    { title: 'Rapoartele la două săptămâni', note: 'D4.1 cere impresii, VCR și sentiment, la două săptămâni. Propunerea nu spune cum și cât de des se raportează.', ref: 'ToR §8' },
+    { title: 'Metoda de evaluare a impactului', note: 'Propunerea promite „clean causal evidence”, fără să spună cum: grup de control, măsurare înainte și după.', ref: 'ToR §8, D4.2 · slide 55' },
+    { title: 'Documentele din dosar', note: 'CV-uri, două campanii cu rezultate, dovada media pro bono, experiența ONU. Nu sunt în propunere: verificați că sunt în dosar.', ref: 'ToR §11' },
+  ],
+  risks: [
+    { title: 'Motiv de excludere copiat', note: 'La una dintre cele trei persoane excluse, motivul e copiat de la alta: „Doping ban reduced on appeal”.', ref: 'Slide 36' },
+    { title: 'Persoane publice numite', note: 'Trei persoane reale, numite ca excluse, cu acuzații. Într-un document UNICEF, exemplele anonimizate sunt mai sigure.', ref: 'Slide 36' },
+    { title: 'Data de start a trecut', note: 'Campania pornește „din ianuarie 2026”. Suntem în octombrie 2026.', ref: 'Slide 52' },
+    { title: 'Insight pornit de la droguri', note: 'Brief-ul cere zero mențiuni. Insight-ul e bun, dar pregătiți răspunsul la întrebarea evaluatorului.', ref: 'Slide 11 · ToR §2' },
+  ],
+  consistency: [
+    { title: 'Contorul de capitole', note: '„01 of 05”, apoi „05 of 06” și „06 of 06”. Agenda are 6 capitole.', ref: 'Slide 3, 20, 45' },
+    { title: 'Procentul de înscrieri', note: '100K din 900K înseamnă 11%, nu 13%.', ref: 'Slide 51' },
+    { title: 'Segment greșit', note: 'Secțiunea pentru 14–17 spune „We co-create with tweens”.', ref: 'Slide 32' },
+    { title: 'Cifra ESPAD', note: 'Propunerea: 6% (2024). ToR-ul: 9,5% (2021). O notă care explică diferența evită întrebarea.', ref: 'Slide 5 · ToR §1' },
+    { title: 'Greșeli de tipar', note: '„oa sequel”, „artists goe”, „resiliene”, „worthy as they”.', ref: 'Slide 32, 45, 52, 55' },
+  ],
+  actions: [
+    'Adăugați persoanele publice care și-au confirmat susținerea: e un criteriu de evaluare separat.',
+    'Adăugați o campanie socială anterioară, cu rezultatele evaluate.',
+    'Introduceți faza de pre-testare și rapoartele la două săptămâni: sunt obligatorii.',
+    'Puneți cifre la difuzarea gratuită: posturi, audiență, număr de difuzări, perioadă.',
+    'Corectați slide-ul 36, data de start, contorul, procentul și greșelile de tipar.',
+  ],
+}
 
 /* ───────────── Demo 5: Infografic editabil ───────────── */
 
@@ -436,6 +626,37 @@ export const CALENDAR_CHECKS = [
   { ok: false, text: 'De decis: anunțul câștigătorilor, pe 14.12, ar fi a 5-a postare' },
 ]
 
+/* ───────────── Sănătatea contractului ───────────── */
+// Livrabilele vin din brief-ul Caraiman. Orele, tariful, timesheet-ul și cererile sunt ilustrative.
+
+export const CONTRACT_SOURCES = [
+  { app: 'drive', from: 'Contract Caraiman 2026, anexa 1', text: 'Facebook: 4 postări pe lună, 8–10 în campania NTP; 4 concursuri pe an; website' },
+  { app: 'drive', from: 'Contract, anexa 2', text: '42 h pe lună incluse; peste, 70 € pe oră; 2 runde de revizie' },
+  { app: 'drive', from: 'Contract, KPI', text: 'ER pe reach minimum 1%, lunar' },
+  { app: 'sheets', from: 'Timesheet ianuarie–octombrie', text: '512 h lucrate, din 420 incluse' },
+  { app: 'sheets', from: 'Tracker livrări', text: '72 de postări, 3 concursuri' },
+  { app: 'socialinsider', from: 'Socialinsider, ianuarie–octombrie', text: 'ER 0,8% în afara campaniei, 1,6% în campania NTP' },
+  { app: 'gmail', from: 'Cereri prin mail', text: '11 cereri în afara contractului: evenimente, rapoarte, traduceri' },
+  { app: 'drive', from: 'Website, istoric', text: 'Ultima actualizare: iulie' },
+]
+
+// status: ok = în regulă, warn = de urmărit, bad = problemă (pierde bani sau un livrabil e ratat)
+export const CONTRACT_HEALTH = {
+  money: { value: '6.440 €', label: 'muncă nefacturată în 10 luni', detail: '92 h peste cele 420 incluse, la 70 € pe oră' },
+  areas: [
+    { area: 'Livrabile', status: 'ok', title: '72 de postări, peste planul maxim de 64', note: 'Concursuri: 3 din 4, al patrulea e în decembrie.' },
+    { area: 'Ore', status: 'bad', title: '512 h lucrate, din 420 incluse', note: 'Din cele 92 h peste: 38 cereri noi, 32 postări peste plan, 22 revizii peste cele 2 runde.' },
+    { area: 'Scope creep', status: 'bad', title: '11 cereri în afara contractului', note: 'Materiale pentru Sinaia Forever și AlbaFest, rapoarte ad-hoc, traduceri în engleză.' },
+    { area: 'KPI', status: 'warn', title: 'ER 0,8% în afara campaniei, sub pragul de 1%', note: 'În campania NTP, 1,6%. Problema e volumul mic din lunile fără campanie.' },
+    { area: 'Website', status: 'bad', title: 'Neatins din iulie', note: 'Livrabil din contract, fără actualizări de 3 luni. Risc la evaluarea anuală.' },
+  ],
+  discuss: [
+    'Orele peste contract: facturăm cele 92 h sau ajustăm volumul pentru 2027.',
+    'Cererile pentru evenimente devin un pachet separat, cu ore și preț.',
+    'Website: plan de actualizare din noiembrie sau îl scoatem din contract.',
+  ],
+}
+
 /* ───────────── Demo B: Pregătirea ședinței ───────────── */
 // Mailurile și minuta sunt ilustrative; cifrele sunt cele din demo-urile 1 și 2.
 
@@ -505,5 +726,5 @@ export const COMMENTS = [
 
 export const SLACK_ALERT = {
   channel: '#relatii-pacienti',
-  text: 'Urgent: comentariu de sâmbătă, 21:40, cu dureri în piept. Am pregătit un răspuns care trimite la 112. Îl publicați voi, după ce îl verificați.',
+  text: 'Urgent: comentariu de sâmbătă, 21:40, cu dureri în piept. Am răspuns imediat pe pagină cu trimitere la 112, fără sfat medical. Vă rog să contactați persoana în privat.',
 }

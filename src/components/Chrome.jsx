@@ -13,7 +13,9 @@ const LINKS = [
   { id: 'fde', label: 'Rolul FDE' },
   { id: 'incearca', label: 'Încearcă' },
   ...PACKS.map((p) => ({ id: packAnchor(p), label: p.role, pack: p })),
+  { id: 'conectori', label: 'Conectori' },
   { id: 'exercitii', label: 'Exerciții' },
+  { id: 'pasul-urmator', label: 'Pasul următor' },
 ]
 
 // Secțiunea vizibilă → linkul din meniu: un demo aprinde pachetul lui.
@@ -91,13 +93,13 @@ export function Nav() {
           <OrbMark size={22} />
           <span className="font-display text-[19px] font-semibold tracking-[-0.02em]">Atelier</span>
         </a>
-        <nav className="hidden flex-1 justify-center lg:flex" aria-label="Demo-uri">
+        <nav className="hidden flex-1 justify-center xl:flex" aria-label="Demo-uri">
           <ul className="flex items-center">{LINKS.map((l) => link(l, false))}</ul>
         </nav>
         <a
           href={next ? `#${next.id}` : '#exercitii'}
           title={next ? `Următorul demo: ${next.title}` : 'Toate demo-urile au rulat'}
-          className="ml-auto flex shrink-0 items-center gap-2 rounded-full border border-line bg-surface py-1.5 pl-2 pr-3 text-[12.5px] text-ink-2 transition-colors hover:border-line-strong hover:text-ink lg:ml-0"
+          className="ml-auto flex shrink-0 items-center gap-2 rounded-full border border-line bg-surface py-1.5 pl-2 pr-3 text-[12.5px] text-ink-2 transition-colors hover:border-line-strong hover:text-ink xl:ml-0"
         >
           <Ring value={count / total} />
           <span className="tabular-nums">
@@ -105,7 +107,7 @@ export function Nav() {
           </span>
         </a>
       </div>
-      <nav className="no-scrollbar overflow-x-auto border-t border-line/70 lg:hidden" aria-label="Demo-uri">
+      <nav className="no-scrollbar overflow-x-auto border-t border-line/70 xl:hidden" aria-label="Demo-uri">
         <ul className="flex w-max gap-0.5 px-3 py-2">{LINKS.map((l) => link(l, true))}</ul>
       </nav>
     </header>
@@ -282,7 +284,7 @@ export function DemoSection({ demo, pack, children }) {
   const { progress } = useSessionStats()
   const done = progress[demo.id]
   return (
-    <section id={demo.id} className="scroll-mt-28 border-t border-line lg:scroll-mt-20">
+    <section id={demo.id} className="scroll-mt-28 border-t border-line xl:scroll-mt-20">
       <div className="mx-auto max-w-[1240px] px-4 py-20 md:px-8 md:py-24">
         <header className="mb-12 grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-16">
           <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 md:gap-x-7">
@@ -375,7 +377,7 @@ export function PackIntro({ pack }) {
   const { progress } = useSessionStats()
   const manual = pack.items.reduce((s, d) => s + (d.manual ?? 0), 0)
   return (
-    <section id={packAnchor(pack)} className="scroll-mt-28 border-t border-line bg-ink text-white lg:scroll-mt-20">
+    <section id={packAnchor(pack)} className="scroll-mt-28 border-t border-line bg-ink text-white xl:scroll-mt-20">
       <div className="mx-auto max-w-[1240px] px-4 py-16 md:px-8 md:py-24">
         <div className="grid gap-10 lg:grid-cols-[1fr_0.95fr] lg:gap-16">
           <div>
@@ -450,7 +452,7 @@ export function Footer() {
           <span className="font-medium text-ink-2">Atelier</span>
           <span>Mediu de lucru pentru workshopul de AI</span>
         </div>
-        <p>Demo-urile rulează local, în browser. Doar răspunsurile din sandbox se salvează în baza de date.</p>
+        <p>Demo-urile rulează local, în browser, în afară de verificarea live a vizualului, care trimite poza la Claude. Doar răspunsurile din sandbox se salvează în baza de date.</p>
       </div>
     </footer>
   )
