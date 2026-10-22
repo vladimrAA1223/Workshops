@@ -1,11 +1,11 @@
 import { useSyncExternalStore } from 'react'
 
 // Progresul sesiunii: ce demo-uri au rulat și în cât timp. Ținut în browser, doar pentru ecranul prezentatorului.
-const KEY = 'atelier-progress-v3'
+const KEY = 'atelier-progress-v4'
 
 // Resetare: progresul din versiunile de test se șterge din browser.
 try {
-  ;['atelier-progress-v1', 'atelier-progress-v2'].forEach((k) => localStorage.removeItem(k))
+  ;['atelier-progress-v1', 'atelier-progress-v2', 'atelier-progress-v3'].forEach((k) => localStorage.removeItem(k))
 } catch {
   /* stocare indisponibilă */
 }
