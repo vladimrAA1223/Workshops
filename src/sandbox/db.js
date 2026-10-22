@@ -4,7 +4,7 @@
 
 const URL = import.meta.env.VITE_SUPABASE_URL || 'https://xveptrxuekhrfzpughzb.supabase.co'
 const KEY = import.meta.env.VITE_SUPABASE_KEY || 'sb_publishable_AYDXyJIi5tWUoBm-ed9CSQ_Nrdlsae3'
-const QUEUE_KEY = 'atelier-sandbox-queue-v4'
+const QUEUE_KEY = 'atelier-sandbox-queue-v5'
 
 const headers = {
   apikey: KEY,
