@@ -15,6 +15,7 @@ export const APPS = {
   code: { name: 'Cod', bg: '#E8E9EE', fg: '#1B2233' },
   project: { name: 'Proiect Caraiman', bg: '#EEF0FE', fg: '#3E48C4' },
   figma: { name: 'Figma', bg: '#F3E8FD', fg: '#7A3BD1' },
+  canva: { name: 'Canva', bg: '#E0F4F8', fg: '#0E7490' },
   // Pași interni, fără aplicație
   think: { name: 'Gândire', internal: true, bg: '#EEF0FE', fg: '#4F5BE8' },
   check: { name: 'Verificare', internal: true, bg: '#E4F2E9', fg: '#22764E' },

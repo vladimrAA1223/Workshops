@@ -1,7 +1,8 @@
 import { PACKS } from './data'
 import { DemoSection, Footer, Hero, Intro, Nav, PackIntro } from './components/Chrome'
 import { ProgressDock } from './components/Progress'
-import { ConnectorsSection, NextStepSection } from './components/Sections'
+import { ConnectorsSection, NextStepSection, ProjectsGuideSection } from './components/Sections'
+import ConnectorsPage from './pages/ConnectorsPage'
 import Demo1Monitoring from './demos/Demo1Monitoring'
 import Demo2Report from './demos/Demo2Report'
 import Demo3Audit from './demos/Demo3Audit'
@@ -35,6 +36,7 @@ export default function App() {
   const path = window.location.pathname.replace(/\/+$/, '')
   if (path === '/sandbox') return <SandboxPage part="inainte" />
   if (path === '/sandbox/dupa') return <SandboxPage part="dupa" />
+  if (path === '/conectori') return <ConnectorsPage />
 
   return (
     <>
@@ -59,6 +61,7 @@ export default function App() {
         <ConnectorsSection />
         <SandboxAfter />
         <NextStepSection />
+        <ProjectsGuideSection />
       </main>
       <Footer />
       <ProgressDock />

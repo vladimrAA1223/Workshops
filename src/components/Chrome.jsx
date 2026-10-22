@@ -16,6 +16,7 @@ const LINKS = [
   { id: 'conectori', label: 'Conectori' },
   { id: 'exercitii', label: 'Exerciții' },
   { id: 'pasul-urmator', label: 'Pasul următor' },
+  { id: 'proiecte', label: 'Proiecte' },
 ]
 
 // Secțiunea vizibilă → linkul din meniu: un demo aprinde pachetul lui.
@@ -452,7 +453,12 @@ export function Footer() {
           <span className="font-medium text-ink-2">Atelier</span>
           <span>Mediu de lucru pentru workshopul de AI</span>
         </div>
-        <p>Demo-urile rulează local, în browser, în afară de verificarea live a vizualului, care trimite poza la Claude. Doar răspunsurile din sandbox se salvează în baza de date.</p>
+        <p>
+          Demo-urile rulează local, în browser, în afară de verificarea live a vizualului, care trimite poza la Claude. Doar răspunsurile din sandbox se salvează în baza de date.{' '}
+          <a href="/conectori" className="font-medium text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink">
+            Toți conectorii
+          </a>
+        </p>
       </div>
     </footer>
   )

@@ -10,7 +10,9 @@ Demo-urile sunt grupate în trei pachete, pe roluri. Fiecare pachet începe cu o
 | 2. Account management | 06 Propunerea vs brief-ul, 07 Sănătatea contractului, 08 Filtrul de întrebări, 09 Mailul către client, 10 Pregătirea ședinței |
 | 3. Design | 11 Infografic editabil, 12 Vizualul, verificat live (apel real la Claude) |
 
-După pachete: secțiunea de conectori (ce face Claude în fiecare aplicație și pentru ce departament), exercițiile 2–3 și pasul următor (un proiect Claude per client).
+După pachete: secțiunea de conectori (ce face Claude în fiecare aplicație și pentru ce departament), exercițiile 2–3, pasul următor (un proiect Claude per client) și, la final, ghidul proiectelor Claude: proiectul master al agenției și proiectele client.
+
+Pagina separată `/conectori` arată, demo cu demo, ce conectori, exporturi sau integrări trebuie ca fiecare demo să ruleze pe date reale, plus ordinea de configurare. Datele ei sunt în `CATALOG`, `DEMO_NEEDS` și `SETUP_ORDER`, în `data.js`.
 
 - Fiecare demo are banda „În culise”: ce aplicație deschide Claude și ce decide, pe o linie, cu jurnalul complet la cerere.
 - Fiecare demo are un cronometru cu orele de muncă manuală economisite.

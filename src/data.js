@@ -320,7 +320,7 @@ export const CONNECTORS = [
   { app: 'drive', name: 'Google Drive', kind: 'conector', does: 'Caută și citește brief-uri, contracte, rapoarte și brandbook-uri. Scrie în Docs și Sheets.', teams: ['social', 'client', 'design'], demos: ['calendar', 'propunere', 'contract', 'sedinta'] },
   { app: 'gmail', name: 'Gmail', kind: 'conector', does: 'Citește firele cu clientul, găsește cererile din afara contractului, lasă ciorne. Nu trimite singur.', teams: ['client'], demos: ['contract', 'mail', 'sedinta'] },
   { app: 'calendar', name: 'Google Calendar', kind: 'conector', does: 'Găsește ședințele și zilele importante, atașează pregătirea la invitație.', teams: ['client', 'social'], demos: ['calendar', 'sedinta'] },
-  { app: 'slack', name: 'Slack', kind: 'conector', does: 'Anunță echipa când e ceva urgent și pregătește mesaje pentru aprobare.', teams: ['social', 'client'], demos: ['calendar', 'comentarii'] },
+  { app: 'slack', name: 'Slack', kind: 'conector', does: 'Citește discuțiile echipei și trimite mesaje în canale, de exemplu când e ceva urgent.', teams: ['social', 'client'], demos: ['calendar', 'comentarii'] },
   { app: 'figma', name: 'Figma', kind: 'conector', does: 'Citește machetele și le compară cu brandbook-ul înainte să plece la client.', teams: ['design'], demos: ['vizual'] },
   { app: 'socialinsider', name: 'Socialinsider', kind: 'export', does: 'Datele pe postare intră din export; Claude recalculează ER, reach și likability din datele brute.', teams: ['social', 'client'], demos: ['raport', 'contract'] },
   { app: 'monitor', name: 'Monitorizare media', kind: 'export', does: 'Exportul de mențiuni intră așa cum vine; Claude separă zgomotul și găsește temele recurente.', teams: ['social'], demos: ['filtrare'] },
@@ -355,6 +355,108 @@ export const NEXT_STEP = {
     ['După', 'Același proiect pentru Caraiman și Medical Park.'],
   ],
 }
+
+/* ───────────── Proiectele Claude: master și per client ───────────── */
+// Fapte verificate în octombrie 2026 (support.claude.com): partajarea cere Team sau Enterprise, cu „Can use” și „Can edit”;
+// contextul nu trece dintr-o conversație în alta decât prin cunoștințele proiectului; proiectele nu moștenesc unul de la altul.
+
+export const PROJECTS_GUIDE = {
+  what: [
+    ['Cunoștințe', 'Documentele încărcate o dată: brief, brandbook, contract, rapoarte. Claude le folosește în fiecare conversație din proiect.'],
+    ['Instrucțiuni', 'Cum lucrează Claude în proiectul acela: ton, reguli, ce verifică mereu, ce nu face niciodată.'],
+    ['Conversații', 'Fiecare sarcină e o conversație nouă, cu tot contextul proiectului. Ce se decide într-o conversație ajunge în celelalte doar dacă îl adăugați la cunoștințe.'],
+  ],
+  master: {
+    name: 'Proiectul master al agenției',
+    who: 'Pentru toată agenția',
+    files: ['Procesele agenției, pas cu pas', 'Șabloanele de raport, propunere și mail', 'Tonul și standardele agenției', 'Checklist-ul de calitate înainte de livrare', 'Credențiale și studii de caz', 'Lecțiile învățate din proiecte'],
+    use: 'Propuneri și licitații, new business, procese interne, formarea colegilor noi.',
+  },
+  clients: [
+    { name: 'ADAMA România', files: ['Brief și contract cu KPI', 'Rapoarte Socialinsider', 'Monitorizări', 'Jurnal de decizii'] },
+    { name: 'Caraiman', files: ['Brief digital 2026', 'Brandbook, 110 pagini', 'Contract și ore', 'Jurnal de decizii'] },
+    { name: 'Medical Park', files: ['Brief', 'Ghid de răspunsuri', 'Reguli de escaladare', 'Jurnal de decizii'] },
+  ],
+  link: 'Proiectele nu moștenesc unul de la altul. Regulile de bază din master se copiază în instrucțiunile fiecărui proiect client, iar când se schimbă în master, se actualizează și acolo.',
+  split: [
+    ['Cum lucrăm noi', 'master', 'Procese, șabloane, standarde de calitate, tonul agenției'],
+    ['Cum e clientul', 'client', 'Brief, brandbook, contract, KPI, ce a decis clientul'],
+    ['Ce s-a întâmplat', 'client', 'Rapoarte, minute, jurnalul de decizii, lunar'],
+    ['Ce am învățat', 'master', 'Ce a mers și ce nu, din toate proiectele'],
+  ],
+  benefits: [
+    ['Context permanent', 'Nimeni nu mai explică brief-ul de la zero. Proiectul îl știe.'],
+    ['Aceleași reguli pentru toți', 'Social media, account și design lucrează pe aceleași documente și aceleași instrucțiuni.'],
+    ['Coleg nou, productiv din prima zi', 'Întreabă proiectul ce s-a decis și de ce, în loc să caute prin mailuri.'],
+    ['Mai puține runde cu clientul', 'Ce are răspuns în documente se rezolvă intern; clientul primește doar deciziile lui.'],
+  ],
+  steps: [
+    ['Creați proiectul master', 'Încărcați procesele, șabloanele și standardele agenției. Scrieți instrucțiunile de bază.'],
+    ['Creați câte un proiect per client', 'Încărcați brief-ul, brandbook-ul, contractul și ultimele rapoarte. Copiați instrucțiunile de bază din master și adăugați regulile clientului.'],
+    ['Dați acces echipei', 'Share project: „Can use” pentru cine lucrează în proiect, „Can edit” pentru cine îl întreține. Cere Claude Team sau Enterprise.'],
+    ['Conectați aplicațiile', 'Fiecare om își conectează o dată Drive, Gmail, Calendar și Slack, din setările Claude.'],
+    ['Lucrați în proiect', 'Orice sarcină pentru un client începe într-o conversație din proiectul lui. Deciziile importante se adaugă în jurnalul de decizii.'],
+    ['Întrețineți-l lunar', 'Rapoartele și KPI-urile noi intră în proiect, iar instrucțiunile se ajustează după ce ați învățat.'],
+  ],
+  template: `Ești asistentul agenției pentru clientul ADAMA România.
+Folosește mereu: brief-ul 2026, contractul cu KPI-urile și jurnalul de decizii din acest proiect.
+Reguli:
+- Cifrele se recalculează din datele brute, nu se copiază din rezumate.
+- Engagement rate se calculează pe reach, ca în contract.
+- Nimic nu pleacă la client fără verificarea echipei.
+- Când ceva nu e în documente, spune asta și întreabă; nu inventa.
+Ton către client: calm, clar, cu cifrele corecte și cu o propunere.`,
+}
+
+/* ───────────── Pagina de conectori: ce trebuie pentru fiecare demo ───────────── */
+// kind: conector = oficial în directorul Claude; inclus = în Claude, fără configurare; export = fișier exportat; integrare = construită o dată
+
+export const CATALOG_KINDS = {
+  conector: { label: 'Conector oficial', note: 'Din directorul Claude. Fiecare om îl conectează o dată, cu contul lui.' },
+  inclus: { label: 'Inclus în Claude', note: 'Nu cere nicio configurare.' },
+  export: { label: 'Prin export', note: 'Nu are conector. Exportul obișnuit (CSV, PDF) intră în proiect.' },
+  integrare: { label: 'Integrare dedicată', note: 'Nu are conector oficial. Se construiește o dată, de exemplu un conector propriu peste API.' },
+}
+
+export const CATALOG = [
+  { id: 'drive', app: 'drive', name: 'Google Drive', kind: 'conector', does: 'Caută, citește, creează și actualizează fișiere, inclusiv documente și tabele. Poate partaja fișiere.', setup: 'Settings → Connectors → Google Drive, apoi autentificare cu contul Google al agenției.' },
+  { id: 'gmail', app: 'gmail', name: 'Gmail', kind: 'conector', does: 'Caută și citește mailuri, creează ciorne, răspunde și etichetează. În agenție: doar ciorne, trimit oamenii.', setup: 'Settings → Connectors → Gmail. Regula „doar ciorne” se scrie în instrucțiunile proiectului.' },
+  { id: 'calendar', app: 'calendar', name: 'Google Calendar', kind: 'conector', does: 'Citește ședințele și zilele importante, creează și actualizează evenimente.', setup: 'Settings → Connectors → Google Calendar.' },
+  { id: 'slack', app: 'slack', name: 'Slack', kind: 'conector', does: 'Caută și citește canale și fire, trimite mesaje, creează canvas-uri.', setup: 'Settings → Connectors → Slack; adminul Slack aprobă aplicația o dată pentru workspace.' },
+  { id: 'figma', app: 'figma', name: 'Figma', kind: 'conector', does: 'Citește machetele direct din Figma, ca să fie verificate față de brandbook înainte de export.', setup: 'Settings → Connectors → Figma. Opțional pentru demo-ul 12: poza merge și fără.' },
+  { id: 'canva', app: 'canva', name: 'Canva', kind: 'conector', does: 'Creează și exportă materiale în Canva, pornind de la ce a construit Claude.', setup: 'Settings → Connectors → Canva. Opțional pentru demo-ul 11.' },
+  { id: 'web', app: 'web', name: 'Căutare web', kind: 'inclus', does: 'Citește paginile publice: postările și profilurile competitorilor, articole, site-uri.', setup: 'Se activează din conversație. Paginile care cer login nu se pot citi.' },
+  { id: 'files', app: 'file', name: 'Fișiere și proiecte', kind: 'inclus', does: 'Documente, PDF-uri, prezentări și poze încărcate direct în conversație sau în proiect.', setup: 'Nimic de configurat. Documentele de bază ale clientului stau în proiectul lui.' },
+  { id: 'artifacts', app: 'code', name: 'Artefacte', kind: 'inclus', does: 'Claude construiește infografice, tabele și pagini editabile, ca în demo-ul 11.', setup: 'Nimic de configurat.' },
+  { id: 'socialinsider', app: 'socialinsider', name: 'Socialinsider', kind: 'export', does: 'Exportul pe postare (reach, reacții, comentarii, distribuiri) intră în proiect; Claude recalculează din el.', setup: 'Export CSV din Socialinsider, la final de perioadă, salvat în folderul clientului din Drive.' },
+  { id: 'monitor', app: 'monitor', name: 'Monitorizare media', kind: 'export', does: 'Exportul de mențiuni intră așa cum vine; Claude separă zgomotul și găsește temele recurente.', setup: 'Exportul obișnuit al platformei de monitorizare, salvat în Drive.' },
+  { id: 'meta', app: 'facebook', name: 'Facebook și Instagram', kind: 'integrare', does: 'Citește comentariile de pe pagini și publică răspunsurile de rutină, după regulile clientului.', setup: 'Un conector propriu peste API-ul Meta, cu permisiunile paginii. Până atunci: export de comentarii și răspunsuri copiate de om.' },
+]
+
+// Ce folosește fiecare demo. required: fără el demo-ul nu merge; altfel e opțional.
+export const DEMO_NEEDS = {
+  filtrare: [{ id: 'monitor', required: true }, { id: 'meta', required: false, note: 'sau export de comentarii' }, { id: 'drive', required: true }],
+  raport: [{ id: 'socialinsider', required: true }, { id: 'drive', required: true }],
+  audit: [{ id: 'web', required: true }, { id: 'drive', required: false, note: 'pentru tabelul de audit' }],
+  calendar: [{ id: 'drive', required: true }, { id: 'calendar', required: true }, { id: 'slack', required: false }],
+  comentarii: [{ id: 'meta', required: true }, { id: 'drive', required: true, note: 'ghidul de răspunsuri' }, { id: 'slack', required: true, note: 'pentru urgențe' }],
+  propunere: [{ id: 'files', required: true }, { id: 'drive', required: false }],
+  contract: [{ id: 'drive', required: true }, { id: 'socialinsider', required: true }, { id: 'gmail', required: true }],
+  intrebari: [{ id: 'files', required: true, note: 'brief și brandbook în proiect' }, { id: 'gmail', required: false, note: 'pentru mesajul final' }],
+  mail: [{ id: 'gmail', required: true }, { id: 'drive', required: true }],
+  sedinta: [{ id: 'calendar', required: true }, { id: 'gmail', required: true }, { id: 'drive', required: true }],
+  infografic: [{ id: 'artifacts', required: true }, { id: 'canva', required: false }],
+  vizual: [{ id: 'files', required: true, note: 'poza și brandbook-ul în proiect' }, { id: 'figma', required: false }],
+}
+
+export const SETUP_ORDER = [
+  ['Claude Team pentru agenție', 'Proiectele partajate și administrarea conectorilor se fac la nivel de organizație.'],
+  ['Adminul aprobă conectorii', 'Drive, Gmail, Calendar și Slack, apoi Figma și Canva pentru designeri.'],
+  ['Fiecare om își conectează conturile', 'O singură dată, din setările Claude.'],
+  ['Proiectul master și proiectele client', 'Ca în ghidul de la finalul paginii principale.'],
+  ['Rutina de exporturi', 'Socialinsider și monitorizarea, lunar sau la final de perioadă, în folderul clientului din Drive.'],
+  ['Integrarea Meta', 'Singura piesă care se construiește, pentru community management automat.'],
+]
 
 export const packOf = (id) => PACKS.find((p) => p.id === id || p.demos.includes(id))
 
