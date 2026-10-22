@@ -1,7 +1,8 @@
+import { useState } from 'react'
 import { motion } from 'framer-motion'
 import Transformation from '../components/Transformation'
 import { CountUp } from '../components/ui'
-import { CHANNEL_PROFILE, COMPETITOR_POSTS } from '../data'
+import { CHANNEL_PROFILE, COMPETITOR_LINKS, COMPETITOR_OVERVIEW, COMPETITOR_POSTS } from '../data'
 import { EASE } from '../lib'
 
 const PLATFORM_DOT = {
@@ -34,12 +35,137 @@ const TRACE = [
   { phase: 'thinking', app: 'think', text: 'Promovate: 6 din 14, mai ales produsul și concursurile' },
   { phase: 'thinking', app: 'think', text: 'Tonul diferă pe canal: TikTok e ironic, YouTube cinematic' },
   { phase: 'building', app: 'sheets', text: 'Construiește tabelul de audit, rând cu rând' },
+  { phase: 'building', app: 'docs', text: 'Scrie privirea de ansamblu și ce înseamnă pentru Caraiman' },
   { phase: 'done', app: 'check', text: 'Cifrele sunt numărate. Concluziile rămân la echipă' },
 ]
 
-export default function Demo3Audit() {
+const LINKS_KEY = 'atelier-competitor-links'
+const POST_LINKS_KEY = 'atelier-competitor-post-links'
+
+const valid = (u) => /^https?:\/\/\S+\.\S+/.test((u ?? '').trim())
+
+function load(key, fallback) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? fallback
+  } catch {
+    return fallback
+  }
+}
+
+function save(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    // fără stocare: linkurile rămân până la reîncărcare
+  }
+}
+
+// Linkurile paginilor și ale postărilor: din data.js, sau lipite pe loc și ținute în browser.
+function useLinks() {
+  const [pages, setPages] = useState(() => {
+    const saved = load(LINKS_KEY, {})
+    return Object.fromEntries(COMPETITOR_LINKS.map((l) => [l.platform, saved[l.platform] ?? l.url]))
+  })
+  const [posts, setPosts] = useState(() => {
+    const saved = load(POST_LINKS_KEY, {})
+    return COMPETITOR_POSTS.map((p, i) => saved[i] ?? p.url)
+  })
+  const setPage = (platform, url) => {
+    const next = { ...pages, [platform]: url }
+    setPages(next)
+    save(LINKS_KEY, next)
+  }
+  const setPost = (i, url) => {
+    const next = posts.map((u, j) => (j === i ? url : u))
+    setPosts(next)
+    save(POST_LINKS_KEY, Object.fromEntries(next.map((u, j) => [j, u])))
+  }
+  // Postarea are link propriu; altfel, cardul duce la pagina competitorului de pe același canal.
+  const hrefFor = (i) => {
+    if (valid(posts[i])) return { href: posts[i].trim(), label: 'postarea' }
+    const page = pages[COMPETITOR_POSTS[i].platform]
+    return valid(page) ? { href: page.trim(), label: 'pagina' } : null
+  }
+  return { pages, posts, setPage, setPost, hrefFor }
+}
+
+const input =
+  'mt-0.5 w-full rounded-lg border border-line-strong bg-paper px-3 py-1.5 text-[13px] text-ink outline-none focus:border-accent'
+
+function CompetitorLinks({ links }) {
+  const { pages, posts, setPage, setPost } = links
+  const [editing, setEditing] = useState(false)
+  const anyPage = Object.values(pages).some(valid)
+  const postCount = posts.filter(valid).length
+
   return (
-    <Transformation
+    <div className="mb-4 rounded-2xl border border-line bg-surface px-4 py-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <span className="text-[13px] font-semibold text-ink">Paginile Ciucaș</span>
+        {COMPETITOR_LINKS.map(({ platform }) =>
+          valid(pages[platform]) ? (
+            <a
+              key={platform}
+              href={pages[platform].trim()}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 rounded-full bg-paper px-2.5 py-1 text-[12.5px] font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
+            >
+              {platform} ↗
+            </a>
+          ) : (
+            <span key={platform} className="rounded-full px-2.5 py-1 text-[12.5px] text-muted ring-1 ring-line">
+              {platform}
+            </span>
+          ),
+        )}
+        <span className="text-[12.5px] text-muted">
+          · {postCount} din {COMPETITOR_POSTS.length} postări cu link
+        </span>
+        <button
+          type="button"
+          onClick={() => setEditing((e) => !e)}
+          className="ml-auto text-[12.5px] font-medium text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink"
+        >
+          {editing ? 'Gata' : anyPage || postCount ? 'Schimbă linkurile' : 'Adaugă linkurile reale'}
+        </button>
+      </div>
+      {editing && (
+        <div className="mt-3 space-y-4">
+          <div className="grid gap-2 sm:grid-cols-2">
+            {COMPETITOR_LINKS.map(({ platform }) => (
+              <label key={platform} className="block">
+                <span className="text-[12px] text-muted">Pagina de {platform}</span>
+                <input type="url" value={pages[platform]} onChange={(e) => setPage(platform, e.target.value)} placeholder="https://…" className={input} />
+              </label>
+            ))}
+          </div>
+          <div>
+            <div className="text-[12.5px] font-semibold text-ink-2">Linkurile postărilor</div>
+            <p className="text-[12px] text-muted">Fără link, cardul postării deschide pagina de pe același canal.</p>
+            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              {COMPETITOR_POSTS.map((p, i) => (
+                <label key={i} className="block min-w-0">
+                  <span className="block truncate text-[12px] text-muted">
+                    {p.date} · {p.platform} · {p.caption}
+                  </span>
+                  <input type="url" value={posts[i]} onChange={(e) => setPost(i, e.target.value)} placeholder="https://…" className={input} />
+                </label>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default function Demo3Audit() {
+  const links = useLinks()
+  return (
+    <>
+      <CompetitorLinks links={links} />
+      <Transformation
       inputTitle="Postările competitorului"
       inputMeta={`${COMPETITOR_POSTS.length} postări, nesortate`}
       outputTitle="Auditul structurat"
@@ -54,21 +180,23 @@ export default function Demo3Audit() {
       sourceCount={COMPETITOR_POSTS.length}
       sourceNoun="postări"
       gatherEvery={115}
-      stepCount={ROWS.length + 1}
-      stepDelays={[300, 750, 750, 750, 800]}
+      stepCount={ROWS.length + 2}
+      stepDelays={[300, 750, 750, 750, 800, 1000]}
       wideOutput
       trace={TRACE}
-      renderInput={(ctx) => <Pile ctx={ctx} />}
+      renderInput={(ctx) => <Pile ctx={ctx} hrefFor={links.hrefFor} />}
       renderOutput={(ctx) => <AuditTable ctx={ctx} />}
     />
+    </>
   )
 }
 
-function Pile({ ctx }) {
+function Pile({ ctx, hrefFor }) {
   return (
     <div className="relative h-[640px]">
       {COMPETITOR_POSTS.map((p, i) => {
         const [left, top, rot] = PILE[i]
+        const link = hrefFor(i)
         return (
           <motion.article
             key={i}
@@ -79,10 +207,24 @@ function Pile({ ctx }) {
             className="absolute w-[58%] rounded-xl border border-line bg-surface p-3 shadow-lift"
           >
             <div className="flex items-center justify-between gap-2 text-[11.5px]">
-              <span className="flex min-w-0 items-center gap-1.5 font-medium text-ink">
-                <span className="size-2 shrink-0 rounded-full" style={{ background: PLATFORM_DOT[p.platform] }} />
-                <span className="truncate">{p.platform}</span>
-              </span>
+              {link ? (
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  title={`Deschide ${link.label} pe ${p.platform}`}
+                  className="flex min-w-0 items-center gap-1.5 font-medium text-ink underline decoration-line-strong underline-offset-2 hover:decoration-ink"
+                >
+                  <span className="size-2 shrink-0 rounded-full" style={{ background: PLATFORM_DOT[p.platform] }} />
+                  <span className="truncate">{p.platform}</span>
+                  <span className="shrink-0" aria-hidden="true">↗</span>
+                </a>
+              ) : (
+                <span className="flex min-w-0 items-center gap-1.5 font-medium text-ink">
+                  <span className="size-2 shrink-0 rounded-full" style={{ background: PLATFORM_DOT[p.platform] }} />
+                  <span className="truncate">{p.platform}</span>
+                </span>
+              )}
               <span className="shrink-0 tabular-nums text-muted">
                 {p.date}, {p.type}
               </span>
@@ -194,6 +336,49 @@ function AuditTable({ ctx }) {
           </p>
         </motion.div>
       )}
+
+      {ctx.revealed > ROWS.length + 1 && <Overview />}
     </div>
+  )
+}
+
+function Overview() {
+  const o = COMPETITOR_OVERVIEW
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: EASE }}
+      className="rounded-2xl border border-line bg-surface p-5"
+    >
+      <h4 className="text-[14px] font-semibold text-ink">Competitor overview: Ciucaș</h4>
+      <p className="mt-1 text-[13.5px] leading-snug text-ink-2">{o.positioning}</p>
+      <dl className="mt-3 grid grid-cols-3 gap-2">
+        {o.facts.map(([v, k]) => (
+          <div key={k} className="rounded-xl bg-paper px-3 py-2">
+            <dd className="font-display text-[20px] font-semibold tracking-[-0.02em] text-ink">{v}</dd>
+            <dt className="text-[11.5px] leading-snug text-muted">{k}</dt>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div>
+          <div className="text-[12.5px] font-semibold text-ink-2">Ce face bine</div>
+          <ul className="mt-1.5 space-y-1 text-[13px] leading-snug text-ink-2">
+            {o.strengths.map((s) => (
+              <li key={s}>· {s}</li>
+            ))}
+          </ul>
+        </div>
+        <div className="rounded-xl bg-keep-soft/60 p-3">
+          <div className="text-[12.5px] font-semibold text-keep">Ce înseamnă pentru Caraiman</div>
+          <ul className="mt-1.5 space-y-1 text-[13px] leading-snug text-ink-2">
+            {o.forCaraiman.map((s) => (
+              <li key={s}>· {s}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </motion.div>
   )
 }

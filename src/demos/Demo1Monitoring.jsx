@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import Transformation from '../components/Transformation'
 import { CountUp, Tag } from '../components/ui'
-import { MENTIONS, MONITORING } from '../data'
+import { LISTENING, MENTIONS, MONITORING, OWN_COMMENTS } from '../data'
 import { EASE, fmt } from '../lib'
 
 const DECISION = {
@@ -28,18 +28,23 @@ function Matched({ text }) {
 const TRACE = [
   { phase: 'gathering', app: 'monitor', text: 'Deschide exportul de monitorizare: 12 rezultate pentru „Adama”' },
   { phase: 'gathering', app: 'monitor', text: 'Citește sursa și titlul fiecărei mențiuni' },
+  { phase: 'gathering', app: 'facebook', text: 'Citește cele 5 comentarii la postările proprii' },
   { phase: 'thinking', app: 'think', text: '„Adama Traoré” e fotbalist, nu compania' },
   { phase: 'thinking', app: 'think', text: '„Adama i Evu” e sârbă: Adam și Eva' },
   { phase: 'thinking', app: 'think', text: 'Terenurile scoase la vânzare: nu știu dacă ADAMA e creditorul, deci la echipă' },
+  { phase: 'thinking', app: 'think', text: 'Două comentarii întreabă unde se găsește KALIF: temă recurentă' },
   { phase: 'building', app: 'sheets', text: 'Scrie decizia și motivul pe fiecare rând' },
   { phase: 'building', app: 'check', text: 'Recalculează vizualizările doar pe mențiunile sigure' },
+  { phase: 'building', app: 'check', text: 'Marchează 4 comentarii la care trebuie răspuns, unul prioritar' },
   { phase: 'done', app: 'check', text: '3 mențiuni neclare așteaptă decizia echipei' },
 ]
+
+const SOURCES = MENTIONS.length + OWN_COMMENTS.length
 
 export default function Demo1Monitoring() {
   return (
     <Transformation
-      inputTitle="Mențiuni brute"
+      inputTitle="Mențiuni și comentarii"
       inputMeta={`12 rezultate pentru „ADAMA”, ${fmt(MONITORING.total)} vizualizări`}
       outputTitle="Monitorizare filtrată"
       outputMeta="decizie și motiv pentru fiecare"
@@ -47,13 +52,15 @@ export default function Demo1Monitoring() {
         'Citesc cele 12 mențiuni',
         'Verific despre care „Adama” e vorba',
         'Separ zgomotul de mențiunile reale',
+        'Citesc comentariile de pe pagină',
         'Recalculez vizualizările',
       ]}
       building="Clasific mențiunile"
-      sourceCount={MENTIONS.length}
-      sourceNoun="mențiuni"
-      stepCount={MENTIONS.length + 1}
-      stepDelays={[...MENTIONS.map(() => 360), 800]}
+      sourceCount={SOURCES}
+      sourceNoun="mențiuni și comentarii"
+      gatherEvery={110}
+      stepCount={MENTIONS.length + 2}
+      stepDelays={[...MENTIONS.map(() => 360), 800, 900]}
       trace={TRACE}
       renderInput={(ctx) => <RawMentions ctx={ctx} />}
       renderOutput={(ctx) => <Filtered ctx={ctx} />}
@@ -62,6 +69,34 @@ export default function Demo1Monitoring() {
 }
 
 function RawMentions({ ctx }) {
+  return (
+    <div className="space-y-4">
+      <Mentions ctx={ctx} />
+      <div>
+        <div className="mb-2 text-[12.5px] text-muted">Comentarii la postările ADAMA</div>
+        <ol className="divide-y divide-line/80 overflow-hidden rounded-2xl border border-line bg-surface">
+          {OWN_COMMENTS.map((c, j) => {
+            const i = MENTIONS.length + j
+            return (
+              <motion.li
+                key={c.id}
+                ref={ctx.source(i)}
+                animate={{ opacity: ctx.processed > i ? 0.38 : 1 }}
+                transition={{ duration: 0.45 }}
+                className="grid grid-cols-[52px_minmax(0,1fr)] gap-2.5 px-3.5 py-[9px]"
+              >
+                <span className="pt-px text-[12px] text-muted">{c.post}</span>
+                <span className="text-[13px] leading-snug text-ink-2">{c.text}</span>
+              </motion.li>
+            )
+          })}
+        </ol>
+      </div>
+    </div>
+  )
+}
+
+function Mentions({ ctx }) {
   return (
     <ol className="divide-y divide-line/80 overflow-hidden rounded-2xl border border-line bg-surface">
       {MENTIONS.map((m, i) => (
@@ -102,6 +137,7 @@ function Filtered({ ctx }) {
   return (
     <div className="space-y-5">
       {ctx.revealed > MENTIONS.length ? <Summary /> : <SummarySkeleton />}
+      {ctx.revealed > MENTIONS.length + 1 && <Listening />}
 
       <div className="flex flex-wrap gap-2 text-[12.5px]">
         <Tag tone="keep">Păstrate: {counts.keep}</Tag>
@@ -162,6 +198,65 @@ function Filtered({ ctx }) {
             {showDropped ? 'Ascunde' : 'Arată-le'}
           </button>
         </motion.div>
+      )}
+    </div>
+  )
+}
+
+/** Răspunsul la cele trei întrebări de listening: ce contează, la ce răspundem, ce se repetă. */
+function Listening() {
+  const toReply = OWN_COMMENTS.filter((c) => c.reply).sort((a, b) => (b.priority ? 1 : 0) - (a.priority ? 1 : 0))
+  const { important, recurring } = LISTENING
+  const block = (i, children) => (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, delay: i * 0.15, ease: EASE }}
+      className="border-t border-line pt-3.5 first:border-t-0 first:pt-0"
+    >
+      {children}
+    </motion.div>
+  )
+  return (
+    <div className="space-y-3.5 rounded-2xl border border-line bg-surface p-5">
+      <h4 className="text-[14px] font-semibold text-ink">Ce spune listening-ul</h4>
+      {block(
+        0,
+        <>
+          <div className="text-[12.5px] font-semibold text-ink-2">Cele mai importante mențiuni</div>
+          <ul className="mt-1.5 space-y-1">
+            {important.map((m) => (
+              <li key={m.source} className="text-[13px] leading-snug text-ink-2">
+                <span className="font-medium text-ink">{m.source}:</span> {m.text}. <span className="text-muted">{m.why}.</span>
+              </li>
+            ))}
+          </ul>
+        </>,
+      )}
+      {block(
+        1,
+        <>
+          <div className="text-[12.5px] font-semibold text-ink-2">
+            La ce trebuie să răspundem: {toReply.length} comentarii
+          </div>
+          <ul className="mt-1.5 space-y-1">
+            {toReply.map((c) => (
+              <li key={c.id} className="flex items-start gap-2 text-[13px] leading-snug text-ink-2">
+                {c.priority ? <Tag tone="drop">Prioritar</Tag> : <Tag tone="accent">{c.topic}</Tag>}
+                <span>{c.text}</span>
+              </li>
+            ))}
+          </ul>
+        </>,
+      )}
+      {block(
+        2,
+        <div className="rounded-xl bg-check-soft/70 px-3.5 py-2.5">
+          <div className="text-[12.5px] font-semibold text-check">Problemă recurentă: {recurring.topic}</div>
+          <div className="mt-0.5 text-[13px] leading-snug text-ink-2">
+            {recurring.detail}. {recurring.action}.
+          </div>
+        </div>,
       )}
     </div>
   )

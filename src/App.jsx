@@ -1,6 +1,8 @@
 import { PACKS } from './data'
 import { DemoSection, Footer, Hero, Intro, Nav, PackIntro } from './components/Chrome'
 import { ProgressDock } from './components/Progress'
+import { ConnectorsSection, NextStepSection, ProjectsGuideSection } from './components/Sections'
+import ConnectorsPage from './pages/ConnectorsPage'
 import Demo1Monitoring from './demos/Demo1Monitoring'
 import Demo2Report from './demos/Demo2Report'
 import Demo3Audit from './demos/Demo3Audit'
@@ -10,8 +12,8 @@ import Demo6Email from './demos/Demo6Email'
 import DemoACalendar from './demos/DemoACalendar'
 import DemoBMeeting from './demos/DemoBMeeting'
 import DemoCComments from './demos/DemoCComments'
-import DemoABrief from './demos/DemoABrief'
-import DemoBSparring from './demos/DemoBSparring'
+import DemoContract from './demos/DemoContract'
+import DemoLiveVisual from './demos/DemoLiveVisual'
 import DemoCQuestions from './demos/DemoCQuestions'
 import { SandboxAfter, SandboxBefore, SandboxPage } from './sandbox/SandboxSection'
 
@@ -25,8 +27,8 @@ const COMPONENTS = {
   calendar: DemoACalendar,
   sedinta: DemoBMeeting,
   comentarii: DemoCComments,
-  'brief-ore': DemoABrief,
-  sparring: DemoBSparring,
+  contract: DemoContract,
+  vizual: DemoLiveVisual,
   intrebari: DemoCQuestions,
 }
 
@@ -34,6 +36,7 @@ export default function App() {
   const path = window.location.pathname.replace(/\/+$/, '')
   if (path === '/sandbox') return <SandboxPage part="inainte" />
   if (path === '/sandbox/dupa') return <SandboxPage part="dupa" />
+  if (path === '/conectori') return <ConnectorsPage />
 
   return (
     <>
@@ -55,7 +58,10 @@ export default function App() {
             })}
           </div>
         ))}
+        <ConnectorsSection />
         <SandboxAfter />
+        <NextStepSection />
+        <ProjectsGuideSection />
       </main>
       <Footer />
       <ProgressDock />

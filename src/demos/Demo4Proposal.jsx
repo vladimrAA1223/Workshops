@@ -1,153 +1,184 @@
-import { useState } from 'react'
 import { motion } from 'framer-motion'
 import Transformation from '../components/Transformation'
-import { FLAGS, PROPOSAL } from '../data'
+import { Tag } from '../components/ui'
+import { TENDER_CRITERIA, TENDER_FINDINGS, TENDER_SOURCES } from '../data'
 import { EASE } from '../lib'
+
+const STATUS = {
+  strong: { tone: 'keep', label: 'Punctează', bar: 'bg-keep' },
+  partial: { tone: 'check', label: 'Parțial', bar: 'bg-[#D9A23B]' },
+  missing: { tone: 'drop', label: 'Lipsește', bar: 'bg-drop' },
+}
+
+const COUNT = Object.fromEntries(Object.keys(STATUS).map((k) => [k, TENDER_CRITERIA.filter((c) => c.status === k).length]))
 
 // Ce face Claude în fundal, pentru banda „În culise”
 const TRACE = [
-  { phase: 'gathering', app: 'drive', text: 'Deschide propunerea tehnică' },
-  { phase: 'gathering', app: 'drive', text: 'Deschide brief-ul (ToR), pentru comparație' },
-  { phase: 'thinking', app: 'think', text: 'Perioada din propunere nu e cea din ToR' },
-  { phase: 'thinking', app: 'think', text: 'Capitolul 05 apare o dată „of 05” și o dată „of 06”' },
-  { phase: 'thinking', app: 'think', text: '100K din 900K înseamnă 11%, nu 13%' },
-  { phase: 'building', app: 'docs', text: 'Lasă un comentariu pe fiecare rând cu problemă' },
-  { phase: 'done', app: 'check', text: '3 neconcordanțe, fiecare cu rândul exact' },
+  { phase: 'gathering', app: 'drive', text: 'Deschide propunerea tehnică: 56 de slide-uri' },
+  { phase: 'gathering', app: 'drive', text: 'Deschide ToR-ul (Annex B), cu criteriile și livrabilele' },
+  { phase: 'thinking', app: 'think', text: 'Criteriul „persoane publice care susțin”: nicio dovadă, doar excluderi' },
+  { phase: 'thinking', app: 'think', text: 'ToR cere vizitatori unici, propunerea dă 900K sesiuni' },
+  { phase: 'thinking', app: 'think', text: 'Pre-testarea din §6 e obligatorie și lipsește din plan' },
+  { phase: 'thinking', app: 'think', text: 'Pe slide-ul 36, un motiv de excludere e copiat de la altă persoană' },
+  { phase: 'building', app: 'docs', text: 'Scrie fișa: 10 criterii, cu slide-ul pentru fiecare' },
+  { phase: 'building', app: 'docs', text: 'Lasă comentarii pe slide-urile 5, 32, 36, 51 și 52' },
+  { phase: 'done', app: 'check', text: 'Cinci lucruri de făcut până la depunere' },
 ]
 
 export default function Demo4Proposal() {
-  const [focus, setFocus] = useState(null)
   return (
     <Transformation
-      inputTitle="Propunerea tehnică"
-      inputMeta={`${PROPOSAL.length} rânduri, capitolele 4–5`}
-      outputTitle="Neconcordanțe față de brief"
-      outputMeta="fiecare cu rândul ei"
+      inputTitle="Propunerea și ToR-ul"
+      inputMeta="56 de slide-uri, Annex B"
+      outputTitle="Fișa înainte de depunere"
+      outputMeta="criteriu cu criteriu"
       thinking={[
-        'Citesc propunerea rând cu rând',
-        'Compar perioada cu brief-ul',
-        'Verific numerotarea capitolelor',
-        'Refac calculele din text',
+        'Citesc propunerea, slide cu slide',
+        'Iau criteriile de evaluare din ToR',
+        'Caut dovada pentru fiecare criteriu',
+        'Verific cerințele obligatorii',
+        'Recitesc cifrele și textul',
       ]}
-      building="Marchez neconcordanțele"
-      sourceCount={PROPOSAL.length}
-      sourceNoun="rânduri"
-      gatherEvery={95}
-      stepCount={FLAGS.length + 1}
-      stepDelays={[400, 1000, 1000, 900]}
+      building="Scriu fișa"
+      sourceCount={TENDER_SOURCES.length}
+      sourceNoun="extrase"
+      gatherEvery={160}
+      stepCount={5}
+      stepDelays={[800, 1100, 1000, 1000, 900]}
+      wideOutput
       trace={TRACE}
-      renderInput={(ctx) => <Document ctx={ctx} focus={focus} />}
-      renderOutput={(ctx) => <Flags ctx={ctx} focus={focus} setFocus={setFocus} />}
+      renderInput={(ctx) => <Sources ctx={ctx} />}
+      renderOutput={(ctx) => <Review ctx={ctx} />}
     />
   )
 }
 
-function Document({ ctx, focus }) {
+function Sources({ ctx }) {
+  const groups = ['Propunere', 'ToR']
+  let idx = -1
   return (
-    <div className="rounded-2xl border border-line bg-surface shadow-[0_1px_0_rgba(27,34,51,.03)]">
-      <div className="flex items-center justify-between border-b border-line px-4 py-2.5 text-[12px] text-muted">
-        <span className="font-medium text-ink-2">Technical proposal, draft</span>
-        <span>verificat față de: brief (ToR)</span>
-      </div>
-      <ol className="py-3 font-[inherit]">
-        {PROPOSAL.map((l, i) => {
-          const flag = l.flag && ctx.revealed > l.flag ? l.flag : null
-          const focused = flag && focus === flag
-          return (
-            <motion.li
-              key={l.n}
-              ref={ctx.source(i)}
-              animate={{ opacity: ctx.processed > i && !flag ? 0.55 : 1 }}
-              transition={{ duration: 0.4 }}
-              className={`relative grid grid-cols-[38px_minmax(0,1fr)] gap-2 border-l-2 py-[5px] pr-4 transition-colors duration-300 ${
-                flag
-                  ? focused
-                    ? 'border-check bg-check-soft'
-                    : 'border-check/70 bg-check-soft/55'
-                  : 'border-transparent'
-              } ${l.kind === 'chapter' && l.n !== 1 ? 'mt-3' : ''}`}
-            >
-              <span className="select-none pr-1 text-right text-[11.5px] leading-[1.55rem] tabular-nums text-line-strong">
-                {l.n}
-              </span>
-              <span
-                className={
-                  l.kind === 'chapter'
-                    ? 'text-[11.5px] font-semibold uppercase leading-[1.55rem] tracking-[0.08em] text-muted'
-                    : l.kind === 'heading'
-                      ? 'text-[15px] font-semibold leading-[1.55rem] text-ink'
-                      : 'text-[13px] leading-[1.55rem] text-ink-2'
-                }
-              >
-                {l.text}
-              </span>
-              {flag && (
-                <motion.span
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-                  className="absolute -left-[11px] top-1/2 grid size-5 -translate-y-1/2 place-items-center rounded-full bg-check text-[11px] font-semibold text-white ring-2 ring-surface"
+    <div className="space-y-4">
+      {groups.map((g) => (
+        <div key={g}>
+          <div className="mb-2 text-[12.5px] text-muted">{g === 'ToR' ? 'Terms of Reference, Annex B' : 'Propunerea tehnică, extrase'}</div>
+          <ol className="divide-y divide-line/80 overflow-hidden rounded-2xl border border-line bg-surface">
+            {TENDER_SOURCES.filter((s) => s.doc === g).map((s) => {
+              idx += 1
+              const i = idx
+              return (
+                <motion.li
+                  key={s.ref + s.text}
+                  ref={ctx.source(i)}
+                  animate={{ opacity: ctx.processed > i ? 0.45 : 1 }}
+                  transition={{ duration: 0.45 }}
+                  className="grid grid-cols-[86px_minmax(0,1fr)] gap-3 px-3.5 py-2.5"
                 >
-                  {flag}
-                </motion.span>
-              )}
-            </motion.li>
-          )
-        })}
-      </ol>
+                  <span className="pt-px text-[12px] font-medium tabular-nums text-muted">{s.ref}</span>
+                  <span className="text-[13px] leading-snug text-ink-2">{s.text}</span>
+                </motion.li>
+              )
+            })}
+          </ol>
+        </div>
+      ))}
     </div>
   )
 }
 
-function Flags({ ctx, focus, setFocus }) {
-  const shown = FLAGS.slice(0, Math.min(ctx.revealed, FLAGS.length))
-  return (
-    <div className="space-y-3">
-      <ol className="space-y-3">
-        {shown.map((f) => (
-          <motion.li
-            key={f.id}
-            initial={{ opacity: 0, x: -16 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.45, ease: EASE }}
-          >
-            <button
-              type="button"
-              onMouseEnter={() => setFocus(f.id)}
-              onMouseLeave={() => setFocus(null)}
-              onFocus={() => setFocus(f.id)}
-              onBlur={() => setFocus(null)}
-              className={`grid w-full grid-cols-[22px_minmax(0,1fr)] gap-3 rounded-2xl border p-4 text-left transition-colors ${
-                focus === f.id ? 'border-check/50 bg-check-soft/50' : 'border-line hover:border-line-strong'
-              }`}
-            >
-              <span className="mt-px grid size-[22px] place-items-center rounded-full bg-check text-[11.5px] font-semibold text-white">
-                {f.id}
-              </span>
-              <span className="min-w-0">
-                <span className="flex flex-wrap items-baseline justify-between gap-x-3">
-                  <span className="text-[14px] font-semibold text-ink">{f.title}</span>
-                  <span className="text-[12px] tabular-nums text-muted">
-                    {f.lines.length > 1 ? `rândurile ${f.lines.join(' și ')}` : `rândul ${f.lines[0]}`}
-                  </span>
-                </span>
-                <span className="mt-1 block text-[14px] text-ink">{f.quote}</span>
-                <span className="mt-1 block text-[13px] leading-snug text-ink-2">{f.verdict}</span>
-              </span>
-            </button>
-          </motion.li>
-        ))}
-      </ol>
+const rise = { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, ease: EASE } }
 
-      {ctx.revealed > FLAGS.length && (
-        <motion.p
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: EASE }}
-          className="rounded-xl bg-paper px-4 py-3 text-[13px] leading-snug text-ink-2"
-        >
-          <span className="font-medium text-ink">3 neconcordanțe în {PROPOSAL.length} rânduri.</span> Treci cu mouse-ul peste una ca să vezi rândul din propunere.
-        </motion.p>
+function Group({ title, tone, items }) {
+  return (
+    <motion.div {...rise} className="rounded-2xl border border-line bg-surface p-4">
+      <div className="flex items-center gap-2">
+        <Tag tone={tone}>{title}</Tag>
+        <span className="text-[12px] tabular-nums text-muted">{items.length}</span>
+      </div>
+      <ul className="mt-2.5 space-y-2">
+        {items.map((f) => (
+          <li key={f.title} className="text-[13px] leading-snug">
+            <span className="font-medium text-ink">{f.title}.</span> <span className="text-ink-2">{f.note}</span>
+            <span className="mt-0.5 block text-[11.5px] text-muted">{f.ref}</span>
+          </li>
+        ))}
+      </ul>
+    </motion.div>
+  )
+}
+
+function Review({ ctx }) {
+  const r = ctx.revealed
+  const { mandatory, risks, consistency, actions } = TENDER_FINDINGS
+  const total = TENDER_CRITERIA.length
+
+  return (
+    <div className="space-y-4">
+      <motion.div {...rise} className="overflow-hidden rounded-2xl border border-line bg-surface">
+        <div className="border-b border-line px-5 py-4">
+          <div className="text-[13px] text-ink-2">Criteriile de evaluare din ToR §9</div>
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            {Object.entries(STATUS).map(([k, s]) => (
+              <span key={k} className="flex items-baseline gap-1.5">
+                <span className="font-display text-[30px] font-semibold leading-none tracking-[-0.02em] text-ink">{COUNT[k]}</span>
+                <span className="text-[13px] text-ink-2">{s.label.toLowerCase()}</span>
+              </span>
+            ))}
+          </div>
+          <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-line">
+            {Object.entries(STATUS).map(([k, s], i) => (
+              <motion.div
+                key={k}
+                className={`${s.bar} h-full border-r-2 border-surface last:border-r-0`}
+                initial={{ width: 0 }}
+                animate={{ width: `${(COUNT[k] / total) * 100}%` }}
+                transition={{ duration: 0.8, delay: 0.2 + i * 0.1, ease: EASE }}
+              />
+            ))}
+          </div>
+          <div className="mt-2 text-[11.5px] text-muted">Oferta financiară se evaluează separat.</div>
+        </div>
+        <ul>
+          {TENDER_CRITERIA.map((c, i) => {
+            const s = STATUS[c.status]
+            return (
+              <motion.li
+                key={c.name}
+                initial={{ opacity: 0, x: -12 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.15 + i * 0.07, duration: 0.4, ease: EASE }}
+                className={`grid grid-cols-[96px_minmax(0,1fr)] gap-3 border-b border-line/80 px-4 py-2.5 last:border-b-0 ${
+                  c.status === 'missing' ? 'bg-drop-soft/40' : ''
+                }`}
+              >
+                <span className="pt-px">
+                  <Tag tone={s.tone}>{s.label}</Tag>
+                </span>
+                <span className="min-w-0 text-[13px] leading-snug">
+                  <span className="font-medium text-ink">{c.name}.</span> <span className="text-ink-2">{c.note}</span>
+                  <span className="mt-0.5 block text-[11.5px] text-muted">{c.ref}</span>
+                </span>
+              </motion.li>
+            )
+          })}
+        </ul>
+      </motion.div>
+
+      {r > 1 && <Group title="Obligatoriu în ToR, lipsă în propunere" tone="drop" items={mandatory} />}
+      {r > 2 && <Group title="Riscuri" tone="check" items={risks} />}
+      {r > 3 && <Group title="Consistență și text" tone="neutral" items={consistency} />}
+
+      {r > 4 && (
+        <motion.div {...rise} className="rounded-2xl bg-ink p-5 text-white">
+          <div className="text-[13px] font-semibold">Ce faceți până la depunere</div>
+          <ol className="mt-2.5 space-y-2">
+            {actions.map((a, i) => (
+              <li key={a} className="grid grid-cols-[20px_minmax(0,1fr)] gap-2 text-[13.5px] leading-snug text-white/80">
+                <span className="tabular-nums text-white/50">{i + 1}.</span>
+                {a}
+              </li>
+            ))}
+          </ol>
+        </motion.div>
       )}
     </div>
   )

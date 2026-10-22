@@ -5,7 +5,7 @@ import { evaluate, solution } from './engine'
 import { flushQueue, pendingCount, saveAnswer } from './db'
 import { setSession, useSession, uuid } from './store'
 import ClaudeOrb from '../components/ClaudeOrb'
-import { EASE } from '../lib'
+import { EASE, fmt } from '../lib'
 
 export const CATS = {
   date: { label: 'Date', bg: '#3E63B8' },
@@ -818,7 +818,7 @@ function Summary({ part, session, onRestart, onGo, afterHref }) {
 /* ───────────── Datele fiecărei provocări ───────────── */
 
 function DataPanel({ kind }) {
-  const { MENTIONS, RAW_NUMBERS } = CHALLENGE_DATA
+  const { MENTIONS } = CHALLENGE_DATA
   const row = 'border-b border-line/80 px-3.5 py-2 last:border-b-0'
 
   if (kind === 'mentions')
@@ -840,30 +840,46 @@ function DataPanel({ kind }) {
       </ul>
     )
 
-  if (kind === 'report')
+  if (kind === 'socialinsider') {
+    const { SI_POSTS, SI_CLAIMS, CONTRACT_KPI } = CHALLENGE_DATA
     return (
       <div className="text-[12.5px]">
-        <div className={`${row} text-muted`}>Ce spune raportul Socialinsider</div>
-        {[
-          ['Engagement rate (by reach)', '2,05%, în creștere de la 0,65%'],
-          ['Cea mai văzută postare', 'KALIF, 0 reach'],
-          ['Total vizualizări', '0'],
-          ['Creștere urmăritori', '+5'],
-        ].map(([k, v]) => (
+        <div className={`${row} text-muted`}>Rezumatul raportului Socialinsider</div>
+        {SI_CLAIMS.map(([k, v]) => (
           <div key={k} className={`${row} flex justify-between gap-3`}>
             <span className="text-ink-2">{k}</span>
             <span className="text-right font-semibold tabular-nums text-ink">{v}</span>
           </div>
         ))}
-        <div className={`${row} mt-2 border-t border-line text-muted`}>Datele brute ale postărilor</div>
-        {[['Postări', '3: Trinity, KALIF, reel'], ...RAW_NUMBERS[1].items.map((x) => [x.k, x.v.replace(' (0,07%)', '')])].map(([k, v]) => (
+        <div className={`${row} mt-2 border-t border-line text-muted`}>Date pe postare, din Socialinsider</div>
+        <div className={`${row} grid grid-cols-[minmax(0,1fr)_repeat(4,auto)] gap-x-3 text-[11.5px] text-muted`}>
+          <span>Postare</span>
+          <span className="text-right">Reach</span>
+          <span className="text-right">Reacții +/−</span>
+          <span className="text-right">Com.</span>
+          <span className="text-right">Dist.</span>
+        </div>
+        {SI_POSTS.map((p) => (
+          <div key={p.post} className={`${row} grid grid-cols-[minmax(0,1fr)_repeat(4,auto)] gap-x-3 tabular-nums`}>
+            <span className="truncate text-ink-2">{p.post}</span>
+            <span className="text-right font-semibold text-ink">{fmt(p.reach)}</span>
+            <span className="text-right text-ink">
+              {p.pos} / {p.neg}
+            </span>
+            <span className="text-right text-ink">{p.comments}</span>
+            <span className="text-right text-ink">{p.shares}</span>
+          </div>
+        ))}
+        <div className={`${row} mt-2 border-t border-line text-muted`}>KPI din contract</div>
+        {CONTRACT_KPI.map(([k, v]) => (
           <div key={k} className={`${row} flex justify-between gap-3`}>
             <span className="text-ink-2">{k}</span>
-            <span className="text-right font-semibold tabular-nums text-ink">{v}</span>
+            <span className="text-right font-semibold text-ink">{v}</span>
           </div>
         ))}
       </div>
     )
+  }
 
   const { NEW_CLIENT } = CHALLENGE_DATA
   if (kind === 'newclient') {

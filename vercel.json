@@ -12,6 +12,10 @@
     {
       "source": "/sandbox/dupa",
       "destination": "/index.html"
+    },
+    {
+      "source": "/conectori",
+      "destination": "/index.html"
     }
   ]
 }

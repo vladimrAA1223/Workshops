@@ -1,4 +1,4 @@
-// Exercițiile din sandbox: două pe datele agenției, unul pentru un client nou, fictiv. Fiecare are 15 blocuri: 5 formează procesul corect, 10 sunt capcane plauzibile.
+// Exercițiile din sandbox: două pe datele agenției (Socialinsider înainte, monitorizarea după), unul pentru un client nou, fictiv. Fiecare are 15 blocuri: 5 formează procesul corect, 10 sunt capcane plauzibile.
 //
 // type: core  = pas din procesul corect; `needs` = pașii care trebuie să vină înaintea lui
 //       harm  = duce la un rezultat greșit (`effect` spune ce se strică)
@@ -11,12 +11,67 @@
 //   order   = pasul e acolo, dar fără pașii necesari înaintea lui
 //   missing = pasul lipsește
 
-import { MENTIONS, RAW_NUMBERS } from '../data'
+import { CONTRACT_KPI, MENTIONS, RAW_NUMBERS, SI_CLAIMS, SI_POSTS } from '../data'
 
 export const CHALLENGES = [
   {
-    id: 'c1-monitorizare',
+    id: 'c1-socialinsider',
     part: 'inainte',
+    short: 'Socialinsider',
+    title: 'Raportul Socialinsider e bun de trimis?',
+    brief:
+      'Raportul Socialinsider pentru ADAMA (Facebook, 1–15 octombrie) e gata de trimis. Contractul are trei KPI: engagement pe reach, reach și likability. Verifică-le și pregătește ce îi spui clientului.',
+    outputTitle: 'Ce pleacă la client',
+    data: { kind: 'socialinsider' },
+    blocks: [
+      { id: 's-er', cat: 'calcul', type: 'core', label: 'Calculează ER pe reach, din datele pe postare',
+        out: { ok: 'ER real: 36 de interacțiuni la 54.211 reach, adică 0,07%. Raportul spune 2,05%.', missing: 'ER-ul nu e calculat: rămâne cifra greșită din rezumat.' } },
+      { id: 's-like', cat: 'calcul', type: 'core', label: 'Calculează likability: reacții pozitive din totalul reacțiilor',
+        out: { ok: 'Likability: 26 de reacții pozitive din 28, adică 93%.', missing: 'Nu știi dacă postărilor le-a plăcut publicului; likability lipsește.' } },
+      { id: 's-reach', cat: 'analiza', type: 'core', label: 'Verifică reach-ul: total și pe fiecare postare',
+        out: { ok: 'Reach 54.211, din care 41.676 doar KALIF (77%). Raportul arată KALIF cu 0.', missing: 'Reach-ul nu e verificat: KALIF rămâne cu 0 în raport.' } },
+      { id: 's-kpi', cat: 'analiza', type: 'core', label: 'Compară ER, likability și reach cu KPI-urile din contract', needs: ['s-er', 's-like', 's-reach'],
+        out: { ok: 'Likability 93% peste pragul de 85%. ER 0,07% sub 1%. Reach 54.211 sub 60.000, lipsesc 5.789.', order: 'Compari cu contractul înainte să ai toate cele trei cifre corecte.', missing: 'Nu se vede ce KPI din contract e atins și ce nu.' } },
+      { id: 's-claude', cat: 'echipa', type: 'core', label: 'Cere-i lui Claude o propunere, pornind de la diferențe', needs: ['s-kpi'],
+        out: { ok: 'Propunerea lui Claude pentru 16–31 oct: 5 postări în loc de 3, boost împărțit pe trei dintre ele și un format care cere comentarii. Reach-ul lipsă se recuperează din boost.', order: 'Propunerea vine înainte să știi ce KPI e ratat: e ghicită.', missing: 'Clientul primește cifrele, dar nu și ce facem mai departe.' } },
+
+      { id: 's-copy', cat: 'date', type: 'harm', label: 'Copiază cifrele din rezumatul Socialinsider',
+        effect: 'La client ajunge ER 2,05%, deși cel real e 0,07%.' },
+      { id: 's-followers', cat: 'calcul', type: 'harm', label: 'Calculează ER pe numărul de urmăritori',
+        effect: 'Contractul cere ER pe reach: comparația cu KPI-ul nu mai e validă.' },
+      { id: 's-lastyear', cat: 'analiza', type: 'harm', label: 'Compară cu KPI-urile de anul trecut',
+        effect: 'Contractul din 2026 are alte praguri.' },
+      { id: 's-hide', cat: 'livrare', type: 'harm', label: 'Scoate din raport KPI-urile ratate',
+        effect: 'Clientul le vede oricum în contul lui și pierde încrederea în raport.' },
+      { id: 's-promise', cat: 'livrare', type: 'harm', label: 'Promite dublarea reach-ului luna viitoare',
+        effect: 'O promisiune fără bază, după un KPI deja ratat.' },
+      { id: 's-manual', cat: 'calcul', type: 'waste', manual: true, label: 'Recalculează totul de mână, pe calculator',
+        effect: 'Ajungi la aceleași cifre, mult mai încet. Pas manual.' },
+      { id: 's-regen', cat: 'date', type: 'waste', label: 'Regenerează raportul din Socialinsider',
+        effect: 'Primești aceleași cifre greșite, încă o dată.' },
+      { id: 's-bench', cat: 'analiza', type: 'waste', label: 'Adaugă benchmark-uri din industrie',
+        effect: 'Util altă dată; acum contează pragurile din contract.' },
+      { id: 's-chart', cat: 'livrare', type: 'waste', label: 'Fă un grafic cu evoluția urmăritorilor',
+        effect: 'Arată bine, dar nu spune nimic despre KPI-uri.' },
+      { id: 's-period', cat: 'date', type: 'waste', label: 'Extinde perioada la toată luna octombrie',
+        effect: 'Raportul și KPI-ul sunt pe 1–15 octombrie.' },
+    ],
+    followup: {
+      question: 'Ce îi spui clientului despre KPI-urile din contract?',
+      options: [
+        'Toate cele trei KPI sunt atinse',
+        'Likability e peste prag; ER și reach sunt sub, cu propunerea de corecție',
+        'Engagementul a crescut la 2,05%',
+        'Nu putem spune nimic fără benchmark-uri',
+      ],
+      correct: 1,
+      explain: 'Likability 93% trece de 85%. ER 0,07% și reach 54.211 sunt sub prag; propunerea arată cum recuperăm.',
+    },
+  },
+
+  {
+    id: 'c1-monitorizare',
+    part: 'dupa',
     short: 'Monitorizare',
     title: 'Câte vizualizări reale a avut ADAMA?',
     brief:
@@ -69,60 +124,6 @@ export const CHALLENGES = [
     },
   },
 
-  {
-    id: 'c2-raport',
-    part: 'dupa',
-    short: 'Raport',
-    title: 'Raportul spune că engagementul a crescut',
-    brief:
-      'Raportul Socialinsider pentru ADAMA (Facebook, 1–15 octombrie) arată engagement rate 2,05%, în creștere de la 0,65%. Mâine e ședința cu clientul. Pregătește cifrele corecte.',
-    outputTitle: 'Cifrele pentru ședința cu clientul',
-    data: { kind: 'report' },
-    blocks: [
-      { id: 'r-raw', cat: 'date', type: 'core', label: 'Exportă datele brute ale postărilor',
-        out: { ok: 'Ai datele brute: 3 postări, 54.211 reach, 36 interacțiuni, 14.663 vizualizări.', missing: 'Fără datele brute nu ai din ce recalcula.' } },
-      { id: 'r-formula', cat: 'analiza', type: 'core', label: 'Verifică formula: interacțiuni împărțit la reach', needs: ['r-raw'],
-        out: { ok: 'Formula e verificată: engagement pe reach, nu pe urmăritori.', order: 'Verifici formula fără date pe care s-o aplici.', missing: 'Formula nu e verificată; nu știi ce a calculat raportul.' } },
-      { id: 'r-recalc', cat: 'calcul', type: 'core', label: 'Recalculează fiecare indicator din datele brute', needs: ['r-raw', 'r-formula'],
-        out: { ok: 'Engagement real 0,07% (36 / 54.211). KALIF 41.676 reach. Vizualizări 14.663. Urmăritori −5.', order: 'Recalculezi înainte să ai datele sau formula: cifrele pot fi tot greșite.', missing: 'Nicio cifră nu e recalculată.' } },
-      { id: 'r-compare', cat: 'analiza', type: 'core', label: 'Compară cu raportul și marchează diferențele', needs: ['r-recalc'],
-        out: { ok: '4 din 4 cifre-cheie din raport sunt marcate ca greșite.', order: 'Compari înainte să ai cifrele corecte.', missing: 'Nu se vede ce era greșit în raport.' } },
-      { id: 'r-explain', cat: 'livrare', type: 'core', label: 'Scrie explicația pentru fiecare corecție', needs: ['r-compare'],
-        out: { ok: 'Fiecare corecție are explicația lângă ea, gata pentru ședință.', order: 'Explicațiile sunt scrise înainte să știi ce diferențe există.', missing: 'Corecțiile nu sunt explicate; clientul va întreba de ce cifrele s-au schimbat.' } },
-
-      { id: 'r-copy', cat: 'date', type: 'harm', label: 'Copiază cifrele din rezumatul raportului',
-        effect: 'La client ajunge 2,05%, deși engagementul real e 0,07%.' },
-      { id: 'r-followers', cat: 'calcul', type: 'harm', label: 'Calculează engagementul pe numărul de urmăritori',
-        effect: 'Alt indicator decât cel din raport: comparația nu mai e validă.' },
-      { id: 'r-round', cat: 'calcul', type: 'harm', label: 'Rotunjește toate procentele la o zecimală',
-        effect: '0,07% devine 0,1%: o eroare de aproape 50% la cifra principală.' },
-      { id: 'r-regen', cat: 'date', type: 'waste', label: 'Regenerează raportul din Socialinsider',
-        effect: 'Primești aceleași cifre greșite, încă o dată.' },
-      { id: 'r-manual', cat: 'calcul', type: 'waste', manual: true, label: 'Recalculează manual, postare cu postare, pe calculator',
-        effect: 'Ajungi la aceleași cifre, mult mai încet. Pas manual.' },
-      { id: 'r-hide', cat: 'livrare', type: 'harm', label: 'Scoate din raport indicatorii care au scăzut',
-        effect: 'Scăderea e ascunsă; clientul o va vedea oricum în contul lui.' },
-      { id: 'r-bench', cat: 'analiza', type: 'waste', label: 'Adaugă benchmark-uri din industrie',
-        effect: 'Util altă dată; acum cifrele de bază sunt greșite.' },
-      { id: 'r-period', cat: 'date', type: 'waste', label: 'Extinde perioada la toată luna octombrie',
-        effect: 'Ședința e despre 1–15 octombrie.' },
-      { id: 'r-note', cat: 'livrare', type: 'harm', label: 'Trimite raportul automat, cu o notă că poate conține erori',
-        effect: 'Pasezi problema clientului, cu numele agenției pe raport.' },
-      { id: 'r-chart', cat: 'livrare', type: 'waste', label: 'Fă un grafic cu evoluția urmăritorilor',
-        effect: 'Nu corectează nicio cifră.' },
-    ],
-    followup: {
-      question: 'Clientul întreabă: engagementul a crescut sau a scăzut?',
-      options: [
-        'A crescut, de la 0,65% la 2,05%',
-        'A scăzut: real e 0,07% pe reach',
-        'Nu se poate spune fără benchmark-uri',
-        'A rămas aproximativ constant',
-      ],
-      correct: 1,
-      explain: '36 de interacțiuni la 54.211 reach înseamnă 0,07%. Raportul automat greșea direcția.',
-    },
-  },
   {
     id: 'n1-client-nou',
     part: 'dupa',
@@ -205,7 +206,7 @@ export const PARTS = {
 export const partOf = (part) => CHALLENGES.filter((c) => c.part === part)
 
 // Datele afișate pentru fiecare exercițiu
-export const CHALLENGE_DATA = { MENTIONS, RAW_NUMBERS, NEW_CLIENT }
+export const CHALLENGE_DATA = { MENTIONS, RAW_NUMBERS, NEW_CLIENT, SI_POSTS, SI_CLAIMS, CONTRACT_KPI }
 
 // Amestecare deterministă, ca toți participanții să vadă blocurile în aceeași ordine
 export function paletteOrder(challenge) {

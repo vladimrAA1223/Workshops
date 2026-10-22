@@ -322,7 +322,7 @@ const clock = (s) => {
 }
 
 /** Cronometrul de muncă manuală economisită: urcă odată cu progresul, până la estimarea demo-ului. */
-function SavedTimer({ minutes, progress, phase }) {
+export function SavedTimer({ minutes, progress, phase }) {
   const reduce = useReducedMotion()
   const total = minutes * 60
   const target = phase === 'done' ? total : total * progress
