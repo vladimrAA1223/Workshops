@@ -3,6 +3,10 @@ import Sandbox from './Sandbox'
 import Stats from './Stats'
 import { OrbMark } from '../components/ClaudeOrb'
 
+// Adresa publică de producție: deschisă fără cont. Adresele de deployment Vercel (workshops-xxxx-….vercel.app) cer login,
+// așa că linkurile pentru participanți nu se construiesc din adresa pe care o are deschisă prezentatorul.
+const PUBLIC_URL = (import.meta.env.VITE_PUBLIC_URL || 'https://workshops-xi.vercel.app').replace(/\/+$/, '')
+
 const LINKS = [
   { path: '/sandbox', label: 'Primul exercițiu, înainte' },
   { path: '/sandbox/dupa', label: 'Ultimele două, după' },
@@ -77,11 +81,11 @@ function ParticipantLinks() {
     <div className="rounded-[20px] border border-line bg-surface p-5">
       <div className="text-[13.5px] font-semibold text-ink">Linkuri separate pentru participanți</div>
       <p className="mt-1 text-[13px] leading-relaxed text-ink-2">
-        Doar exercițiile, fără demo-uri. Același nume leagă rezultatele de dinainte și de după.
+        Doar exercițiile, fără demo-uri și fără cont. Același nume leagă rezultatele de dinainte și de după.
       </p>
       <div className="mt-3 space-y-2">
         {LINKS.map((l) => {
-          const url = `${window.location.origin}${l.path}`
+          const url = `${PUBLIC_URL}${l.path}`
           return (
             <div key={l.path}>
               <div className="mb-1 text-[12px] text-muted">{l.label}</div>
