@@ -4,12 +4,12 @@ import { CHALLENGES } from './challenges'
 // O singură sesiune pentru tot sandbox-ul, împărțită de secțiunea de dinainte și de cea de după demo-uri.
 // Se păstrează în browser, ca participantul să poată reîncărca pagina fără să piardă ce a făcut.
 
-const STORE = 'atelier-sandbox-v6'
+const STORE = 'atelier-sandbox-v7'
 const listeners = new Set()
 
 // Resetare: progresul și răspunsurile netrimise din versiunile de test se șterg din browser.
 try {
-  ;['atelier-sandbox-v1', 'atelier-sandbox-v2', 'atelier-sandbox-v3', 'atelier-sandbox-v4', 'atelier-sandbox-v5', 'atelier-sandbox-queue-v1', 'atelier-sandbox-queue-v2', 'atelier-sandbox-queue-v3', 'atelier-sandbox-queue-v4'].forEach((k) => localStorage.removeItem(k))
+  ;['atelier-sandbox-v1', 'atelier-sandbox-v2', 'atelier-sandbox-v3', 'atelier-sandbox-v4', 'atelier-sandbox-v5', 'atelier-sandbox-v6', 'atelier-sandbox-queue-v1', 'atelier-sandbox-queue-v2', 'atelier-sandbox-queue-v3', 'atelier-sandbox-queue-v4', 'atelier-sandbox-queue-v5'].forEach((k) => localStorage.removeItem(k))
 } catch {
   /* stocare indisponibilă */
 }
